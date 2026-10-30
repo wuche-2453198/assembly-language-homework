@@ -9,6 +9,7 @@
 | [`01_Hello/`](01_Hello/) | Hello, World!    | 传统 EXE 方式、DEBUG 写内存方式、直接写显存            |
 | [`02_ASCII/`](02_ASCII/) | 打印 ASCII 表    | LOOP、条件转移、C 语言及反汇编注释                     |
 | [`03_Sum/`](03_Sum/)     | 求和             | 结果放在寄存器/数据段/栈、输入求和、C 语言及反汇编注释 |
+| [`04_Mul/`](04_Mul/)     | 九九乘法表       | 乘法指令、双重循环、CALL/RET 与寄存器保护、C 反汇编    |
 | [`Exercise/`](Exercise/) | 小练习：进制转换 | 十六进制转十进制、十进制转十六进制                     |
 | [`tools/`](tools/)       | 工具             | MASM 5.0、LINK 3.60、DEBUG                             |
 

@@ -1,0 +1,56 @@
+; 第四次作业（3）：MUL9.C 的反汇编与注释
+; 编译：gcc -m32 -O0 -c MUL9.C -o MUL9.O
+; 反汇编：objdump -dr -Mintel --insn-width=16 MUL9.O
+;
+; 栈帧说明（执行 sub esp,0x20 之后）：
+;   [esp+0x1c]  row
+;   [esp+0x18]  col
+;   [esp+0x0c]  乘积，也是 printf 的第 4 个参数
+;   [esp+0x08]  printf 的第 3 个参数（col）
+;   [esp+0x04]  printf 的第 2 个参数（row）
+;   [esp]       printf 的第 1 个参数（格式串地址）
+; 32 位 cdecl 调用约定：参数从右向左放在栈上，调用者负责清理。
+
+00000000 <_main>:
+   0:  55                          push   ebp                            ; 保存调用者的帧指针
+   1:  89 e5                       mov    ebp,esp                        ; 建立当前函数的栈帧
+   3:  83 e4 f0                    and    esp,0xfffffff0                 ; 栈指针按 16 字节对齐
+   6:  83 ec 20                    sub    esp,0x20                       ; 预留 32 字节局部变量和传参区
+   9:  e8 00 00 00 00              call   ___main                        ; 调用 MinGW 的 C 运行时初始化
+   e:  c7 04 24 00 00 00 00        mov    DWORD PTR [esp],0x0            ; puts 参数：表头字符串地址（.rdata+0）
+  15:  e8 00 00 00 00              call   _puts                          ; puts("The 9mul9 table:")
+  1a:  c7 44 24 1c 09 00 00 00     mov    DWORD PTR [esp+0x1c],0x9       ; row = 9
+  22:  83 7c 24 1c 00              cmp    DWORD PTR [esp+0x1c],0x0       ; row 和 0 比较
+  27:  7e 55                       jle    7e <_main+0x7e>                ; row <= 0 时结束外循环
+  29:  c7 44 24 18 01 00 00 00     mov    DWORD PTR [esp+0x18],0x1       ; col = 1
+  31:  8b 44 24 18                 mov    eax,DWORD PTR [esp+0x18]       ; eax = col
+  35:  3b 44 24 1c                 cmp    eax,DWORD PTR [esp+0x1c]       ; col 和 row 比较
+  39:  7f 30                       jg     6b <_main+0x6b>                ; col > row 时结束内循环
+  3b:  8b 44 24 1c                 mov    eax,DWORD PTR [esp+0x1c]       ; eax = row
+  3f:  0f af 44 24 18              imul   eax,DWORD PTR [esp+0x18]       ; eax = row * col
+  44:  89 44 24 0c                 mov    DWORD PTR [esp+0xc],eax        ; printf 第 4 个参数 = 乘积
+  48:  8b 44 24 18                 mov    eax,DWORD PTR [esp+0x18]       ; eax = col
+  4c:  89 44 24 08                 mov    DWORD PTR [esp+0x8],eax        ; printf 第 3 个参数 = col
+  50:  8b 44 24 1c                 mov    eax,DWORD PTR [esp+0x1c]       ; eax = row
+  54:  89 44 24 04                 mov    DWORD PTR [esp+0x4],eax        ; printf 第 2 个参数 = row
+  58:  c7 04 24 11 00 00 00        mov    DWORD PTR [esp],0x11           ; 第 1 个参数：格式串（.rdata+0x11）
+  5f:  e8 00 00 00 00              call   _printf                        ; printf("%d*%d=%-2d  ", row, col, row*col)
+  64:  83 44 24 18 01              add    DWORD PTR [esp+0x18],0x1       ; col++
+  69:  eb c6                       jmp    31 <_main+0x31>                ; 回到内循环条件
+  6b:  c7 04 24 0a 00 00 00        mov    DWORD PTR [esp],0xa            ; putchar 的参数：'\n'（0x0a）
+  72:  e8 00 00 00 00              call   _putchar                       ; putchar('\n')
+  77:  83 6c 24 1c 01              sub    DWORD PTR [esp+0x1c],0x1       ; row--
+  7c:  eb a4                       jmp    22 <_main+0x22>                ; 回到外循环条件
+  7e:  b8 00 00 00 00              mov    eax,0x0                        ; main 的返回值 0
+  83:  c9                          leave                                 ; mov esp, ebp; pop ebp
+  84:  c3                          ret                                   ; 返回调用者
+  85:  90                          nop                                   ; 以下为对齐填充
+  86:  90                          nop
+  87:  90                          nop
+
+; 说明：
+; 1. C 的 int 是有符号数，因此编译器用 imul（有符号乘法）；本题乘积均为正数，
+;    和汇编中的 mul（无符号乘法）结果相同。
+; 2. -O0 不优化循环，row、col 都放在栈上，所以每条 C 语句都对应一组访存指令。
+; 3. 格式串 .rdata+0x11 为 "%d*%d=%-2d  "，%-2d 使一位数乘积后也补一个空格，
+;    再加 2 个空格，每项恰好占 8 列。
