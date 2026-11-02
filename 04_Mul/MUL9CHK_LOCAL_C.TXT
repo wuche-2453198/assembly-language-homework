@@ -1,0 +1,89 @@
+; 第四次作业（2）：MUL9CHK_LOCAL.C 的反汇编与注释
+; 编译：gcc -m32 -O0 -c MUL9CHK_LOCAL.C -o MUL9CHK_LOCAL.O
+; 反汇编：objdump -dr -Mintel --insn-width=16 MUL9CHK_LOCAL.O
+;
+; table 定义在 main 内部，是局部数组，存放在 main 的栈帧中。
+; 初始化时，编译器先把 .data 中的常量模板复制到栈上；
+; 访问 table[row][col] 时使用 esp 相对地址，而不是绝对地址。
+;
+; 栈帧（sub esp,0x70 之后）：
+;   [esp+0x17] ~ [esp+0x67]  table[9][9]，共 81 字节
+;   [esp+0x68]               col
+;   [esp+0x6c]               row
+;   [esp+0x00]、[esp+0x04]、[esp+0x08]  printf 的传参位置
+
+00000000 <_main>:
+   0:  55                          push   ebp                            ; 保存调用者的帧指针
+   1:  89 e5                       mov    ebp,esp                        ; 建立 main 的栈帧
+   3:  57                          push   edi                            ; 保存 callee-saved 的 EDI
+   4:  56                          push   esi                            ; 保存 callee-saved 的 ESI
+   5:  83 e4 f0                    and    esp,0xfffffff0                 ; 栈指针按 16 字节对齐
+   8:  83 ec 70                    sub    esp,0x70                       ; 分配局部数组和变量空间
+   b:  e8 00 00 00 00              call   ___main                        ; MinGW 的 C 运行时初始化
+  10:  8d 44 24 17                 lea    eax,[esp+0x17]                 ; EAX = 局部数组 table 的首地址
+  14:  ba 00 00 00 00              mov    edx,0x0                        ; EDX = .data 中的初始化模板
+  19:  b9 14 00 00 00              mov    ecx,0x14                       ; 复制 0x14 个双字 = 80 字节
+  1e:  89 c7                       mov    edi,eax                        ; EDI = 栈上目标地址
+  20:  89 d6                       mov    esi,edx                        ; ESI = 初始化模板地址
+  22:  f3 a5                       rep movs DWORD PTR es:[edi],DWORD PTR ds:[esi] ; 复制前 80 字节
+  24:  89 f2                       mov    edx,esi                        ; EDX = 模板末尾
+  26:  89 f8                       mov    eax,edi                        ; EAX = 栈上目标末尾
+  28:  0f b6 0a                    movzx  ecx,BYTE PTR [edx]             ; 取第 81 个字节
+  2b:  88 08                       mov    BYTE PTR [eax],cl              ; 写入局部数组最后一个字节
+  2d:  8d 40 01                    lea    eax,[eax+0x1]                  ; 目标指针后移（本句结果不再使用）
+  30:  8d 52 01                    lea    edx,[edx+0x1]                  ; 源指针后移（本句结果不再使用）
+  33:  c7 04 24 00 00 00 00        mov    DWORD PTR [esp],0x0            ; puts 参数：表头地址（.rdata+0）
+  3a:  e8 00 00 00 00              call   _puts                          ; puts("x y")
+  3f:  c7 44 24 6c 00 00 00 00     mov    DWORD PTR [esp+0x6c],0x0       ; row = 0
+  47:  83 7c 24 6c 08              cmp    DWORD PTR [esp+0x6c],0x8       ; row 和 8 比较
+  4c:  7f 75                       jg     c3 <_main+0xc3>                ; row > 8 时结束外循环
+  4e:  c7 44 24 68 00 00 00 00     mov    DWORD PTR [esp+0x68],0x0       ; col = 0
+  56:  83 7c 24 68 08              cmp    DWORD PTR [esp+0x68],0x8       ; col 和 8 比较
+  5b:  7f 5f                       jg     bc <_main+0xbc>                ; col > 8 时结束内循环
+  5d:  8b 54 24 6c                 mov    edx,DWORD PTR [esp+0x6c]       ; edx = row
+  61:  89 d0                       mov    eax,edx                        ; eax = row
+  63:  c1 e0 03                    shl    eax,0x3                        ; eax = row * 8
+  66:  01 d0                       add    eax,edx                        ; eax = row * 9
+  68:  8d 74 24 70                 lea    esi,[esp+0x70]                 ; esi = 栈帧末端
+  6c:  8d 14 06                    lea    edx,[esi+eax*1]                ; edx = esp+0x70+row*9
+  6f:  8b 44 24 68                 mov    eax,DWORD PTR [esp+0x68]       ; eax = col
+  73:  01 d0                       add    eax,edx                        ; eax = esp+0x70+row*9+col
+  75:  83 e8 59                    sub    eax,0x59                       ; 减 0x59 得到 esp+0x17，即 table 基址
+  78:  0f b6 00                    movzx  eax,BYTE PTR [eax]             ; 读取 table[row][col]
+  7b:  0f b6 d0                    movzx  edx,al                        ; edx = 表中的值（零扩展）
+  7e:  8b 44 24 6c                 mov    eax,DWORD PTR [esp+0x6c]       ; eax = row
+  82:  8d 48 01                    lea    ecx,[eax+0x1]                  ; ecx = row + 1
+  85:  8b 44 24 68                 mov    eax,DWORD PTR [esp+0x68]       ; eax = col
+  89:  83 c0 01                    add    eax,0x1                        ; eax = col + 1
+  8c:  0f af c1                    imul   eax,ecx                        ; eax = (col+1)*(row+1)
+  8f:  39 c2                       cmp    edx,eax                        ; 比较表项和正确值
+  91:  74 22                       je     b5 <_main+0xb5>                ; 相等则不输出
+  93:  8b 44 24 68                 mov    eax,DWORD PTR [esp+0x68]       ; eax = col
+  97:  8d 50 01                    lea    edx,[eax+0x1]                  ; edx = col + 1（printf 第 3 个参数）
+  9a:  8b 44 24 6c                 mov    eax,DWORD PTR [esp+0x6c]       ; eax = row
+  9e:  83 c0 01                    add    eax,0x1                        ; eax = row + 1（printf 第 2 个参数）
+  a1:  89 54 24 08                 mov    DWORD PTR [esp+0x8],edx        ; printf 第 3 个参数 = col+1
+  a5:  89 44 24 04                 mov    DWORD PTR [esp+0x4],eax        ; printf 第 2 个参数 = row+1
+  a9:  c7 04 24 04 00 00 00        mov    DWORD PTR [esp],0x4            ; 第 1 个参数：格式串（.rdata+4）
+  b0:  e8 00 00 00 00              call   _printf                        ; printf("%d %d    error\n", row+1, col+1)
+  b5:  83 44 24 68 01              add    DWORD PTR [esp+0x68],0x1       ; col++
+  ba:  eb 9a                       jmp    56 <_main+0x56>                ; 回到内循环条件
+  bc:  83 44 24 6c 01              add    DWORD PTR [esp+0x6c],0x1       ; row++
+  c1:  eb 84                       jmp    47 <_main+0x47>                ; 回到外循环条件
+  c3:  c7 04 24 14 00 00 00        mov    DWORD PTR [esp],0x14           ; puts 参数：完成提示（.rdata+0x14）
+  ca:  e8 00 00 00 00              call   _puts                          ; puts("accomplish!")
+  cf:  b8 00 00 00 00              mov    eax,0x0                        ; return 0
+  d4:  8d 65 f8                    lea    esp,[ebp-0x8]                  ; 恢复 ESI、EDI 保存位置
+  d7:  5e                          pop    esi                            ; 恢复 callee-saved 寄存器
+  d8:  5f                          pop    edi
+  d9:  5d                          pop    ebp                            ; 恢复调用者帧指针
+  da:  c3                          ret                                   ; 返回
+  db:  90                          nop                                   ; 对齐填充
+
+; 说明：
+; 1. 局部数组本身位于栈上，不能像全局数组那样用固定地址访问；
+;    编译器把 .data 中的常量模板复制到栈上，随后所有访问都用 esp 相对寻址。
+; 2. 由于 table 占 81 字节，编译器把 col 放在 [esp+0x68]、row 放在 [esp+0x6c]，
+;    数组首地址是 [esp+0x17]（0x70-0x59）。
+; 3. 与全局版本相比，局部版本多了初始化复制指令，访问数组时也要先计算 esp 相对地址；
+;    全局版本则直接用 table 的绝对地址访问 .data。

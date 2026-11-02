@@ -1,0 +1,64 @@
+; 第四次作业（2）：MUL9CHK_GLOBAL.C 的反汇编与注释
+; 编译：gcc -m32 -O0 -c MUL9CHK_GLOBAL.C -o MUL9CHK_GLOBAL.O
+; 反汇编：objdump -dr -Mintel --insn-width=16 MUL9CHK_GLOBAL.O
+;
+; table 定义在 main 外面，是全局数组；链接后位于 .data 段。
+; 访问 table[row][col] 时，编译器直接计算“table 的地址 + 下标”，
+; 不经过栈上的数组副本。
+;
+; 栈帧：[esp+0x1c] = row，[esp+0x18] = col；
+;        [esp+0x4]、[esp+0x8] 等是 printf 的传参位置。
+
+00000000 <_main>:
+   0:  55                          push   ebp                            ; 保存调用者的帧指针
+   1:  89 e5                       mov    ebp,esp                        ; 建立 main 的栈帧
+   3:  83 e4 f0                    and    esp,0xfffffff0                 ; 栈指针按 16 字节对齐
+   6:  83 ec 20                    sub    esp,0x20                       ; 预留局部变量和传参区
+   9:  e8 00 00 00 00              call   ___main                        ; MinGW 的 C 运行时初始化
+   e:  c7 04 24 00 00 00 00        mov    DWORD PTR [esp],0x0            ; puts 参数：表头地址（.rdata+0）
+  15:  e8 00 00 00 00              call   _puts                          ; puts("x y")
+  1a:  c7 44 24 1c 00 00 00 00     mov    DWORD PTR [esp+0x1c],0x0       ; row = 0
+  22:  83 7c 24 1c 08              cmp    DWORD PTR [esp+0x1c],0x8       ; row 和 8 比较
+  27:  7f 70                       jg     99 <_main+0x99>                ; row > 8 时结束外循环
+  29:  c7 44 24 18 00 00 00 00     mov    DWORD PTR [esp+0x18],0x0       ; col = 0
+  31:  83 7c 24 18 08              cmp    DWORD PTR [esp+0x18],0x8       ; col 和 8 比较
+  36:  7f 5a                       jg     92 <_main+0x92>                ; col > 8 时结束内循环
+  38:  8b 54 24 1c                 mov    edx,DWORD PTR [esp+0x1c]       ; edx = row
+  3c:  89 d0                       mov    eax,edx                        ; eax = row
+  3e:  c1 e0 03                    shl    eax,0x3                        ; eax = row * 8
+  41:  01 d0                       add    eax,edx                        ; eax = row * 9
+  43:  8b 54 24 18                 mov    edx,DWORD PTR [esp+0x18]       ; edx = col
+  47:  01 d0                       add    eax,edx                        ; eax = row*9 + col
+  49:  05 00 00 00 00              add    eax,0x0                        ; 加 table 的基地址（.data 重定位）
+  4e:  0f b6 00                    movzx  eax,BYTE PTR [eax]             ; 读取 table[row][col]
+  51:  0f b6 d0                    movzx  edx,al                        ; edx = 表中的值（零扩展）
+  54:  8b 44 24 1c                 mov    eax,DWORD PTR [esp+0x1c]       ; eax = row
+  58:  8d 48 01                    lea    ecx,[eax+0x1]                  ; ecx = row + 1
+  5b:  8b 44 24 18                 mov    eax,DWORD PTR [esp+0x18]       ; eax = col
+  5f:  83 c0 01                    add    eax,0x1                        ; eax = col + 1
+  62:  0f af c1                    imul   eax,ecx                        ; eax = (col+1)*(row+1)
+  65:  39 c2                       cmp    edx,eax                        ; 比较表项和正确值
+  67:  74 22                       je     8b <_main+0x8b>                ; 相等则不输出
+  69:  8b 44 24 18                 mov    eax,DWORD PTR [esp+0x18]       ; eax = col
+  6d:  8d 50 01                    lea    edx,[eax+0x1]                  ; edx = col + 1（printf 第 3 个参数）
+  70:  8b 44 24 1c                 mov    eax,DWORD PTR [esp+0x1c]       ; eax = row
+  74:  83 c0 01                    add    eax,0x1                        ; eax = row + 1（printf 第 2 个参数）
+  77:  89 54 24 08                 mov    DWORD PTR [esp+0x8],edx        ; printf 第 3 个参数 = col+1
+  7b:  89 44 24 04                 mov    DWORD PTR [esp+0x4],eax        ; printf 第 2 个参数 = row+1
+  7f:  c7 04 24 04 00 00 00        mov    DWORD PTR [esp],0x4            ; 第 1 个参数：格式串（.rdata+4）
+  86:  e8 00 00 00 00              call   _printf                        ; printf("%d %d    error\n", row+1, col+1)
+  8b:  83 44 24 18 01              add    DWORD PTR [esp+0x18],0x1       ; col++
+  90:  eb 9f                       jmp    31 <_main+0x31>                ; 回到内循环条件
+  92:  83 44 24 1c 01              add    DWORD PTR [esp+0x1c],0x1       ; row++
+  97:  eb 89                       jmp    22 <_main+0x22>                ; 回到外循环条件
+  99:  c7 04 24 14 00 00 00        mov    DWORD PTR [esp],0x14           ; puts 参数：完成提示（.rdata+0x14）
+  a0:  e8 00 00 00 00              call   _puts                          ; puts("accomplish!")
+  a5:  b8 00 00 00 00              mov    eax,0x0                        ; return 0
+  aa:  c9                          leave                                 ; 恢复调用者的栈帧
+  ab:  c3                          ret                                   ; 返回
+
+; 说明：
+; 1. table 是全局数组，链接后位于 .data 段。偏移 0x49 的 add eax,0x0
+;    带有 .data 重定位，链接后填入 table 的实际地址；偏移 0x4e 的指令从这个地址读字节。
+; 2. row、col 都放在 main 的栈上，分别位于 [esp+0x1c]、[esp+0x18]。
+; 3. 全局表的元素在 .data 中只保存一份，main 直接访问它，没有复制数组的指令。
