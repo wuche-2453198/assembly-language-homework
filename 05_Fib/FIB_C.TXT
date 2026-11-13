@@ -1,0 +1,295 @@
+; 第五次作业（7）：FIB.C 的反汇编与注释
+; 编译：gcc -m32 -O0 -c FIB.C -o FIB.O
+; 反汇编：objdump -dr -Mintel --insn-width=16 FIB.O
+;
+; 数据布局：
+;   memo[101][6]  101 个 96 位结果，每个结果低字在前
+;   done[101]     每个 n 是否已经计算
+;   memo 共 101*6*2 = 1212 字节，对齐后 done 位于 .bss+0x4c0
+;
+; fib(n) 采用记忆化递归：先算 fib(n-1)，再算 fib(n-2)，
+; 两个结果相加后写入 memo[n]。done[n] 为 1 时直接返回，
+; 因此每个 n 只真正计算一次，递归深度约为 n。
+
+; 说明：编译器把 96 位加法和十进制输出展开成多个 32 位操作；
+;       下面按函数和基本块注释。
+
+
+00000000 <__ZL7add_bigPtPKtS1_>:  ; dst = a + b，按 16 位分段相加
+   0:  55                                                   push   ebp                                 ; 保存调用者帧指针
+   1:  89 e5                                                mov    ebp,esp                             ; 建立 add_big 的栈帧
+   3:  83 ec 10                                             sub    esp,0x10                            ; 局部变量：carry、i、sum
+   6:  c7 45 fc 00 00 00 00                                 mov    DWORD PTR [ebp-0x4],0x0             ; carry = 0
+   d:  c7 45 f8 00 00 00 00                                 mov    DWORD PTR [ebp-0x8],0x0             ; i = 0
+  14:  83 7d f8 05                                          cmp    DWORD PTR [ebp-0x8],0x5             ; i 和 5 比较
+  18:  7f 4c                                                jg     66 <__ZL7add_bigPtPKtS1_+0x66>      ; i > 5 时结束循环
+  1a:  8b 45 f8                                             mov    eax,DWORD PTR [ebp-0x8]             ; eax = i
+  1d:  8d 14 00                                             lea    edx,[eax+eax*1]                     ; edx = i*2（WORD 下标）
+  20:  8b 45 0c                                             mov    eax,DWORD PTR [ebp+0xc]             ; 取 a 的首地址
+  23:  01 d0                                                add    eax,edx                             ; a + i*2
+  25:  0f b7 00                                             movzx  eax,WORD PTR [eax]                  ; 读取 a[i]
+  28:  0f b7 d0                                             movzx  edx,ax                              ; 零扩展为 32 位
+  2b:  8b 45 f8                                             mov    eax,DWORD PTR [ebp-0x8]             ; eax = i
+  2e:  8d 0c 00                                             lea    ecx,[eax+eax*1]                     ; ecx = i*2
+  31:  8b 45 10                                             mov    eax,DWORD PTR [ebp+0x10]            ; 取 b 的首地址
+  34:  01 c8                                                add    eax,ecx                             ; b + i*2
+  36:  0f b7 00                                             movzx  eax,WORD PTR [eax]                  ; 读取 b[i]
+  39:  0f b7 c0                                             movzx  eax,ax                              ; 零扩展为 32 位
+  3c:  01 c2                                                add    edx,eax                             ; edx = a[i] + b[i]
+  3e:  8b 45 fc                                             mov    eax,DWORD PTR [ebp-0x4]             ; eax = carry
+  41:  01 d0                                                add    eax,edx                             ; eax = a[i] + b[i] + carry
+  43:  89 45 f4                                             mov    DWORD PTR [ebp-0xc],eax             ; 保存本次的 32 位和
+  46:  8b 45 f8                                             mov    eax,DWORD PTR [ebp-0x8]             ; eax = i
+  49:  8d 14 00                                             lea    edx,[eax+eax*1]                     ; edx = i*2
+  4c:  8b 45 08                                             mov    eax,DWORD PTR [ebp+0x8]             ; 取 dst 的首地址
+  4f:  01 d0                                                add    eax,edx                             ; dst + i*2
+  51:  8b 55 f4                                             mov    edx,DWORD PTR [ebp-0xc]             ; 取 32 位和
+  54:  66 89 10                                             mov    WORD PTR [eax],dx                   ; dst[i] = 和的低 16 位
+  57:  8b 45 f4                                             mov    eax,DWORD PTR [ebp-0xc]             ; 取 32 位和
+  5a:  c1 e8 10                                             shr    eax,0x10                            ; 右移 16 位
+  5d:  89 45 fc                                             mov    DWORD PTR [ebp-0x4],eax             ; carry = 和的高 16 位
+  60:  83 45 f8 01                                          add    DWORD PTR [ebp-0x8],0x1             ; i++
+  64:  eb ae                                                jmp    14 <__ZL7add_bigPtPKtS1_+0x14>      ; 继续循环
+  66:  90                                                   nop                                        ; 循环结束
+  67:  c9                                                   leave                                      ; 恢复栈帧
+  68:  c3                                                   ret                                        ; 返回
+
+00000069 <__ZL7is_zeroPKt>:          ; 判断 6 个 16 位字是否全为 0
+  69:  55                                                   push   ebp                                 ; 保存调用者帧指针
+  6a:  89 e5                                                mov    ebp,esp                             ; 建立 is_zero 的栈帧
+  6c:  83 ec 10                                             sub    esp,0x10                            ; 局部变量 i
+  6f:  c7 45 fc 00 00 00 00                                 mov    DWORD PTR [ebp-0x4],0x0             ; i = 0
+  76:  83 7d fc 05                                          cmp    DWORD PTR [ebp-0x4],0x5             ; i 和 5 比较
+  7a:  7f 20                                                jg     9c <__ZL7is_zeroPKt+0x33>           ; i > 5 时返回 1
+  7c:  8b 45 fc                                             mov    eax,DWORD PTR [ebp-0x4]             ; eax = i
+  7f:  8d 14 00                                             lea    edx,[eax+eax*1]                     ; edx = i*2
+  82:  8b 45 08                                             mov    eax,DWORD PTR [ebp+0x8]             ; 取 a 的首地址
+  85:  01 d0                                                add    eax,edx                             ; a + i*2
+  87:  0f b7 00                                             movzx  eax,WORD PTR [eax]                  ; 读取 a[i]
+  8a:  66 85 c0                                             test   ax,ax                               ; a[i] 是否为 0
+  8d:  74 07                                                je     96 <__ZL7is_zeroPKt+0x2d>           ; 为 0 则检查下一个字
+  8f:  b8 00 00 00 00                                       mov    eax,0x0                             ; 发现非零，返回 0
+  94:  eb 0b                                                jmp    a1 <__ZL7is_zeroPKt+0x38>           ; 跳过返回 1 的分支
+  96:  83 45 fc 01                                          add    DWORD PTR [ebp-0x4],0x1             ; i++
+  9a:  eb da                                                jmp    76 <__ZL7is_zeroPKt+0xd>            ; 继续循环
+  9c:  b8 01 00 00 00                                       mov    eax,0x1                             ; 所有字都为 0，返回 1
+  a1:  c9                                                   leave                                      ; 恢复栈帧
+  a2:  c3                                                   ret                                        ; 返回
+
+000000a3 <__ZL3fibi>:                ; 递归函数 void fib(int n)
+  a3:  55                                                   push   ebp                                 ; 保存调用者帧指针
+  a4:  89 e5                                                mov    ebp,esp                             ; 建立 fib 的栈帧
+  a6:  53                                                   push   ebx                                 ; 保存 callee-saved 的 EBX
+  a7:  83 ec 24                                             sub    esp,0x24                            ; 为局部变量分配 0x24 字节
+  aa:  8b 45 08                                             mov    eax,DWORD PTR [ebp+0x8]             ; eax = n
+  ad:  05 c0 04 00 00                                       add    eax,0x4c0                           ; done 数组相对 .bss 的偏移是 0x4c0
+  b2:  0f b6 00                                             movzx  eax,BYTE PTR [eax]                  ; 读取 done[n]
+  b5:  84 c0                                                test   al,al                               ; 测试 done[n]
+  b7:  0f 85 cd 00 00 00                                    jne    18a <__ZL3fibi+0xe7>                ; 已经计算过，直接返回
+  bd:  83 7d 08 01                                          cmp    DWORD PTR [ebp+0x8],0x1             ; n 和 1 比较
+  c1:  7f 53                                                jg     116 <__ZL3fibi+0x73>                ; n > 1 时进入递归分支
+  c3:  c7 45 f4 00 00 00 00                                 mov    DWORD PTR [ebp-0xc],0x0             ; i = 0
+  ca:  83 7d f4 05                                          cmp    DWORD PTR [ebp-0xc],0x5             ; i 和 5 比较
+  ce:  7f 20                                                jg     f0 <__ZL3fibi+0x4d>                 ; i > 5 时清零结束
+  d0:  8b 55 08                                             mov    edx,DWORD PTR [ebp+0x8]             ; edx = n
+  d3:  89 d0                                                mov    eax,edx                             ; eax = n
+  d5:  01 c0                                                add    eax,eax                             ; eax = 2n
+  d7:  01 d0                                                add    eax,edx                             ; eax = 3n
+  d9:  01 c0                                                add    eax,eax                             ; eax = 6n
+  db:  8b 55 f4                                             mov    edx,DWORD PTR [ebp-0xc]             ; edx = i
+  de:  01 d0                                                add    eax,edx                             ; eax = 6n + i
+  e0:  66 c7 84 00 00 00 00 00 00 00                        mov    WORD PTR [eax+eax*1+0x0],0x0        ; memo[n][i] = 0
+  ea:  83 45 f4 01                                          add    DWORD PTR [ebp-0xc],0x1             ; i++
+  ee:  eb da                                                jmp    ca <__ZL3fibi+0x27>                 ; 继续清零
+  f0:  8b 45 08                                             mov    eax,DWORD PTR [ebp+0x8]             ; eax = n
+  f3:  89 c1                                                mov    ecx,eax                             ; ecx = n
+  f5:  8b 55 08                                             mov    edx,DWORD PTR [ebp+0x8]             ; edx = n
+  f8:  89 d0                                                mov    eax,edx                             ; eax = n
+  fa:  01 c0                                                add    eax,eax                             ; eax = 2n
+  fc:  01 d0                                                add    eax,edx                             ; eax = 3n
+  fe:  c1 e0 02                                             shl    eax,0x2                             ; eax = 12n
+ 101:  05 00 00 00 00                                       add    eax,0x0                             ; 加上 memo 的基地址
+ 106:  66 89 08                                             mov    WORD PTR [eax],cx                   ; memo[n][0] = n（n=0 或 1）
+ 109:  8b 45 08                                             mov    eax,DWORD PTR [ebp+0x8]             ; eax = n
+ 10c:  05 c0 04 00 00                                       add    eax,0x4c0                           ; done + n
+ 111:  c6 00 01                                             mov    BYTE PTR [eax],0x1                  ; done[n] = 1
+ 114:  eb 75                                                jmp    18b <__ZL3fibi+0xe8>                ; 跳到函数出口
+ 116:  8b 45 08                                             mov    eax,DWORD PTR [ebp+0x8]             ; eax = n
+ 119:  83 e8 01                                             sub    eax,0x1                             ; eax = n-1
+ 11c:  89 04 24                                             mov    DWORD PTR [esp],eax                 ; 第一个参数：n-1
+ 11f:  e8 7f ff ff ff                                       call   a3 <__ZL3fibi>                      ; 递归调用 fib(n-1)
+ 124:  8b 45 08                                             mov    eax,DWORD PTR [ebp+0x8]             ; eax = n
+ 127:  83 e8 02                                             sub    eax,0x2                             ; eax = n-2
+ 12a:  89 04 24                                             mov    DWORD PTR [esp],eax                 ; 第一个参数：n-2
+ 12d:  e8 71 ff ff ff                                       call   a3 <__ZL3fibi>                      ; 递归调用 fib(n-2)
+ 132:  8b 45 08                                             mov    eax,DWORD PTR [ebp+0x8]             ; eax = n
+ 135:  8d 50 fe                                             lea    edx,[eax-0x2]                       ; edx = n-2
+ 138:  89 d0                                                mov    eax,edx                             ; eax = n-2
+ 13a:  01 c0                                                add    eax,eax                             ; eax = 2(n-2)
+ 13c:  01 d0                                                add    eax,edx                             ; eax = 3(n-2)
+ 13e:  c1 e0 02                                             shl    eax,0x2                             ; eax = 12(n-2)
+ 141:  8d 98 00 00 00 00                                    lea    ebx,[eax+0x0]                       ; ebx = &memo[n-2]
+ 147:  8b 45 08                                             mov    eax,DWORD PTR [ebp+0x8]             ; eax = n
+ 14a:  8d 50 ff                                             lea    edx,[eax-0x1]                       ; edx = n-1
+ 14d:  89 d0                                                mov    eax,edx                             ; eax = n-1
+ 14f:  01 c0                                                add    eax,eax                             ; eax = 2(n-1)
+ 151:  01 d0                                                add    eax,edx                             ; eax = 3(n-1)
+ 153:  c1 e0 02                                             shl    eax,0x2                             ; eax = 12(n-1)
+ 156:  8d 88 00 00 00 00                                    lea    ecx,[eax+0x0]                       ; ecx = &memo[n-1]
+ 15c:  8b 55 08                                             mov    edx,DWORD PTR [ebp+0x8]             ; edx = n
+ 15f:  89 d0                                                mov    eax,edx                             ; eax = n
+ 161:  01 c0                                                add    eax,eax                             ; eax = 2n
+ 163:  01 d0                                                add    eax,edx                             ; eax = 3n
+ 165:  c1 e0 02                                             shl    eax,0x2                             ; eax = 12n
+ 168:  05 00 00 00 00                                       add    eax,0x0                             ; 加上 memo 的基地址
+ 16d:  89 5c 24 08                                          mov    DWORD PTR [esp+0x8],ebx             ; 第三个参数：&memo[n-2]
+ 171:  89 4c 24 04                                          mov    DWORD PTR [esp+0x4],ecx             ; 第二个参数：&memo[n-1]
+ 175:  89 04 24                                             mov    DWORD PTR [esp],eax                 ; 第一个参数：&memo[n]
+ 178:  e8 83 fe ff ff                                       call   0 <__ZL7add_bigPtPKtS1_>            ; 调用 add_big(memo[n], memo[n-1], memo[n-2])
+ 17d:  8b 45 08                                             mov    eax,DWORD PTR [ebp+0x8]             ; eax = n
+ 180:  05 c0 04 00 00                                       add    eax,0x4c0                           ; done + n
+ 185:  c6 00 01                                             mov    BYTE PTR [eax],0x1                  ; done[n] = 1
+ 188:  eb 01                                                jmp    18b <__ZL3fibi+0xe8>                ; 跳到函数出口
+ 18a:  90                                                   nop                                        ; done[n] 非零时在这里直接返回
+ 18b:  83 c4 24                                             add    esp,0x24                            ; 释放局部变量区
+ 18e:  5b                                                   pop    ebx                                 ; 恢复 EBX
+ 18f:  5d                                                   pop    ebp                                 ; 恢复帧指针
+ 190:  c3                                                   ret                                        ; 返回
+
+00000191 <__ZL9print_bigPKt>:        ; 输出 96 位整数
+ 191:  55                                                   push   ebp                                 ; 保存调用者帧指针
+ 192:  89 e5                                                mov    ebp,esp                             ; 建立 print_big 的栈帧
+ 194:  83 ec 58                                             sub    esp,0x58                            ; 局部变量：work、digits、count、i、rem、cur
+ 197:  c7 45 f4 00 00 00 00                                 mov    DWORD PTR [ebp-0xc],0x0             ; count = 0
+ 19e:  c7 45 f0 00 00 00 00                                 mov    DWORD PTR [ebp-0x10],0x0            ; i = 0
+ 1a5:  83 7d f0 05                                          cmp    DWORD PTR [ebp-0x10],0x5            ; i 和 5 比较
+ 1a9:  7f 1c                                                jg     1c7 <__ZL9print_bigPKt+0x36>        ; i > 5 时复制结束
+ 1ab:  8b 45 f0                                             mov    eax,DWORD PTR [ebp-0x10]            ; eax = i
+ 1ae:  8d 14 00                                             lea    edx,[eax+eax*1]                     ; edx = i*2
+ 1b1:  8b 45 08                                             mov    eax,DWORD PTR [ebp+0x8]             ; 取参数 a 的首地址
+ 1b4:  01 d0                                                add    eax,edx                             ; a + i*2
+ 1b6:  0f b7 10                                             movzx  edx,WORD PTR [eax]                  ; 读取 a[i]
+ 1b9:  8b 45 f0                                             mov    eax,DWORD PTR [ebp-0x10]            ; eax = i
+ 1bc:  66 89 54 45 dc                                       mov    WORD PTR [ebp+eax*2-0x24],dx        ; work[i] = a[i]
+ 1c1:  83 45 f0 01                                          add    DWORD PTR [ebp-0x10],0x1            ; i++
+ 1c5:  eb de                                                jmp    1a5 <__ZL9print_bigPKt+0x14>        ; 继续复制
+ 1c7:  c7 45 ec 00 00 00 00                                 mov    DWORD PTR [ebp-0x14],0x0            ; rem = 0
+ 1ce:  c7 45 f0 05 00 00 00                                 mov    DWORD PTR [ebp-0x10],0x5            ; i = 5，从最高字开始
+ 1d5:  83 7d f0 00                                          cmp    DWORD PTR [ebp-0x10],0x0            ; i 和 0 比较
+ 1d9:  78 56                                                js     231 <__ZL9print_bigPKt+0xa0>        ; i < 0 时本次除法结束
+ 1db:  8b 45 ec                                             mov    eax,DWORD PTR [ebp-0x14]            ; eax = rem
+ 1de:  c1 e0 10                                             shl    eax,0x10                            ; rem << 16
+ 1e1:  89 c2                                                mov    edx,eax                             ; edx = rem << 16
+ 1e3:  8b 45 f0                                             mov    eax,DWORD PTR [ebp-0x10]            ; eax = i
+ 1e6:  0f b7 44 45 dc                                       movzx  eax,WORD PTR [ebp+eax*2-0x24]       ; 读取 work[i]
+ 1eb:  0f b7 c0                                             movzx  eax,ax                              ; 零扩展为 32 位
+ 1ee:  01 d0                                                add    eax,edx                             ; cur = (rem << 16) + work[i]
+ 1f0:  89 45 e8                                             mov    DWORD PTR [ebp-0x18],eax            ; 保存 cur
+ 1f3:  8b 45 e8                                             mov    eax,DWORD PTR [ebp-0x18]            ; eax = cur
+ 1f6:  ba cd cc cc cc                                       mov    edx,0xcccccccd                      ; 除以 10 的魔数
+ 1fb:  f7 e2                                                mul    edx                                 ; 无符号乘法
+ 1fd:  89 d0                                                mov    eax,edx                             ; 取乘积高半部分
+ 1ff:  c1 e8 03                                             shr    eax,0x3                             ; 右移 3 位，得到 cur/10
+ 202:  89 c2                                                mov    edx,eax                             ; edx = 商
+ 204:  8b 45 f0                                             mov    eax,DWORD PTR [ebp-0x10]            ; eax = i
+ 207:  66 89 54 45 dc                                       mov    WORD PTR [ebp+eax*2-0x24],dx        ; work[i] = cur/10
+ 20c:  8b 4d e8                                             mov    ecx,DWORD PTR [ebp-0x18]            ; ecx = cur
+ 20f:  ba cd cc cc cc                                       mov    edx,0xcccccccd                      ; 除以 10 的魔数
+ 214:  89 c8                                                mov    eax,ecx                            
+ 216:  f7 e2                                                mul    edx                                 ; 无符号乘法
+ 218:  c1 ea 03                                             shr    edx,0x3                             ; 右移 3 位，得到 cur/10
+ 21b:  89 d0                                                mov    eax,edx                             ; eax = 商
+ 21d:  c1 e0 02                                             shl    eax,0x2                             ; 商 * 4
+ 220:  01 d0                                                add    eax,edx                             ; 商 * 5
+ 222:  01 c0                                                add    eax,eax                             ; 商 * 10
+ 224:  29 c1                                                sub    ecx,eax                             ; ecx = cur - 商*10，即余数
+ 226:  89 c8                                                mov    eax,ecx                             ; eax = 余数
+ 228:  89 45 ec                                             mov    DWORD PTR [ebp-0x14],eax            ; rem = cur % 10
+ 22b:  83 6d f0 01                                          sub    DWORD PTR [ebp-0x10],0x1            ; i--
+ 22f:  eb a4                                                jmp    1d5 <__ZL9print_bigPKt+0x44>        ; 继续处理下一个字
+ 231:  8b 45 f4                                             mov    eax,DWORD PTR [ebp-0xc]             ; eax = count
+ 234:  8d 50 01                                             lea    edx,[eax+0x1]                       ; edx = count+1
+ 237:  89 55 f4                                             mov    DWORD PTR [ebp-0xc],edx             ; count++
+ 23a:  8b 55 ec                                             mov    edx,DWORD PTR [ebp-0x14]            ; edx = rem
+ 23d:  88 54 05 c4                                          mov    BYTE PTR [ebp+eax*1-0x3c],dl        ; digits[count] = rem
+ 241:  8d 45 dc                                             lea    eax,[ebp-0x24]                      ; 取 work 的首地址
+ 244:  89 04 24                                             mov    DWORD PTR [esp],eax                 ; is_zero 的参数
+ 247:  e8 1d fe ff ff                                       call   69 <__ZL7is_zeroPKt>                ; 调用 is_zero(work)
+ 24c:  85 c0                                                test   eax,eax                             ; 测试返回值
+ 24e:  0f 94 c0                                             sete   al                                  ; sete：返回 0 时 AL=1
+ 251:  84 c0                                                test   al,al                               ; 测试 AL
+ 253:  74 05                                                je     25a <__ZL9print_bigPKt+0xc9>        ; 商已经为 0，结束除法
+ 255:  e9 6d ff ff ff                                       jmp    1c7 <__ZL9print_bigPKt+0x36>        ; 商不为 0，继续除以 10
+ 25a:  83 7d f4 00                                          cmp    DWORD PTR [ebp-0xc],0x0             ; count 和 0 比较
+ 25e:  7e 1f                                                jle    27f <__ZL9print_bigPKt+0xee>        ; count <= 0 时结束
+ 260:  83 6d f4 01                                          sub    DWORD PTR [ebp-0xc],0x1             ; count--
+ 264:  8d 45 c4                                             lea    eax,[ebp-0x3c]                      ; digits 的首地址
+ 267:  8b 55 f4                                             mov    edx,DWORD PTR [ebp-0xc]             ; edx = count
+ 26a:  01 d0                                                add    eax,edx                             ; digits + count
+ 26c:  0f b6 00                                             movzx  eax,BYTE PTR [eax]                  ; 读取数字
+ 26f:  0f b6 c0                                             movzx  eax,al                              ; 零扩展
+ 272:  83 c0 30                                             add    eax,0x30                            ; 转成 ASCII
+ 275:  89 04 24                                             mov    DWORD PTR [esp],eax                 ; putchar 的参数
+ 278:  e8 00 00 00 00                                       call   27d <__ZL9print_bigPKt+0xec>        ; putchar(digits[count])
+ 27d:  eb db                                                jmp    25a <__ZL9print_bigPKt+0xc9>        ; 输出下一个数字
+ 27f:  90                                                   nop                                        ; 结束
+ 280:  c9                                                   leave                                      ; 恢复栈帧
+ 281:  c3                                                   ret                                        ; 返回
+
+00000282 <_main>:                     ; 主函数
+ 282:  55                                                   push   ebp                                 ; 保存调用者帧指针
+ 283:  89 e5                                                mov    ebp,esp                             ; 建立 main 的栈帧
+ 285:  83 e4 f0                                             and    esp,0xfffffff0                      ; 栈按 16 字节对齐
+ 288:  83 ec 20                                             sub    esp,0x20                            ; 预留局部变量和传参区
+ 28b:  e8 00 00 00 00                                       call   290 <_main+0xe>                     ; C 运行时初始化
+ 290:  c7 04 24 00 00 00 00                                 mov    DWORD PTR [esp],0x0                 ; printf 参数：格式串 "n = "（.rdata+0）
+ 297:  e8 00 00 00 00                                       call   29c <_main+0x1a>                    ; printf("n = ")
+ 29c:  8d 44 24 1c                                          lea    eax,[esp+0x1c]                      ; eax = &n
+ 2a0:  89 44 24 04                                          mov    DWORD PTR [esp+0x4],eax             ; scanf 第二个参数：&n
+ 2a4:  c7 04 24 05 00 00 00                                 mov    DWORD PTR [esp],0x5                 ; scanf 第一个参数：格式串 "%d"（.rdata+5）
+ 2ab:  e8 00 00 00 00                                       call   2b0 <_main+0x2e>                    ; scanf("%d", &n)
+ 2b0:  83 f8 01                                             cmp    eax,0x1                             ; scanf 返回值是否为 1
+ 2b3:  75 11                                                jne    2c6 <_main+0x44>                    ; 不是 1 则输入无效
+ 2b5:  8b 44 24 1c                                          mov    eax,DWORD PTR [esp+0x1c]            ; eax = n
+ 2b9:  85 c0                                                test   eax,eax                             ; 测试 n
+ 2bb:  7e 09                                                jle    2c6 <_main+0x44>                    ; n <= 0 则无效
+ 2bd:  8b 44 24 1c                                          mov    eax,DWORD PTR [esp+0x1c]            ; eax = n
+ 2c1:  83 f8 64                                             cmp    eax,0x64                            ; n 和 100 比较
+ 2c4:  7e 07                                                jle    2cd <_main+0x4b>                    ; n <= 100 则有效
+ 2c6:  b8 01 00 00 00                                       mov    eax,0x1                             ; 无效标志 = 1
+ 2cb:  eb 05                                                jmp    2d2 <_main+0x50>                    ; 保存无效标志
+ 2cd:  b8 00 00 00 00                                       mov    eax,0x0                             ; 有效标志 = 0
+ 2d2:  84 c0                                                test   al,al                               ; 测试标志
+ 2d4:  74 13                                                je     2e9 <_main+0x67>                    ; 有效则继续
+ 2d6:  c7 04 24 08 00 00 00                                 mov    DWORD PTR [esp],0x8                 ; puts 参数：错误信息（.rdata+8）
+ 2dd:  e8 00 00 00 00                                       call   2e2 <_main+0x60>                    ; puts("n must be 1..100")
+ 2e2:  b8 01 00 00 00                                       mov    eax,0x1                             ; 返回 1
+ 2e7:  eb 43                                                jmp    32c <_main+0xaa>                    ; 跳到函数出口
+ 2e9:  8b 44 24 1c                                          mov    eax,DWORD PTR [esp+0x1c]            ; eax = n
+ 2ed:  89 04 24                                             mov    DWORD PTR [esp],eax                 ; fib 的参数 n
+ 2f0:  e8 ae fd ff ff                                       call   a3 <__ZL3fibi>                      ; 调用 fib(n)
+ 2f5:  c7 04 24 19 00 00 00                                 mov    DWORD PTR [esp],0x19                ; printf 参数：格式串 "F(n) = "（.rdata+0x19）
+ 2fc:  e8 00 00 00 00                                       call   301 <_main+0x7f>                    ; printf("F(n) = ")
+ 301:  8b 54 24 1c                                          mov    edx,DWORD PTR [esp+0x1c]            ; edx = n
+ 305:  89 d0                                                mov    eax,edx                             ; eax = n
+ 307:  01 c0                                                add    eax,eax                             ; eax = 2n
+ 309:  01 d0                                                add    eax,edx                             ; eax = 3n
+ 30b:  c1 e0 02                                             shl    eax,0x2                             ; eax = 12n
+ 30e:  05 00 00 00 00                                       add    eax,0x0                             ; 加上 memo 的基地址
+ 313:  89 04 24                                             mov    DWORD PTR [esp],eax                 ; print_big 的参数：&memo[n]
+ 316:  e8 76 fe ff ff                                       call   191 <__ZL9print_bigPKt>             ; 调用 print_big(&memo[n])
+ 31b:  c7 04 24 0a 00 00 00                                 mov    DWORD PTR [esp],0xa                 ; putchar 的参数：换行符
+ 322:  e8 00 00 00 00                                       call   327 <_main+0xa5>                    ; 调用 putchar
+ 327:  b8 00 00 00 00                                       mov    eax,0x0                             ; 返回 0
+ 32c:  c9                                                   leave                                      ; 恢复栈帧
+ 32d:  c3                                                   ret                                        ; 返回
+ 32e:  90                                                   nop                                        ; 对齐填充
+ 32f:  90                                                   nop                                        ; 对齐填充
+
+; 观察重点：
+; 1. fib 的递归调用在 0x11f、0x12d；每次调用都会新建一个约 0x30 字节的栈帧。
+; 2. n<=1 的基准情形只写 memo[n]，不会再递归。
+; 3. done[n] 的检查在 0xb2～0xb7；已计算的值直接跳到 0x18a 返回。
+; 4. print_big 每轮从高位字向低位字做一次 32 位除法，得到一位十进制余数；
+;    商不为 0 时继续，最后把 digits 倒序输出。
+; 5. memo 和 done 都是静态全局数组，放在 .bss；递归函数用参数 n 和全局表通信。
