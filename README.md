@@ -11,6 +11,11 @@
 | [`03_Sum/`](03_Sum/)     | 求和             | 结果放在寄存器/数据段/栈、输入求和、C 语言及反汇编注释 |
 | [`04_Mul/`](04_Mul/)     | 九九乘法表与纠错 | 乘法指令、双重循环、CALL/RET、C 全局/局部数组对比      |
 | [`05_Fib/`](05_Fib/)     | 递归求斐波那契   | 递归、记忆化、96 位整数、栈空间与 C 反汇编             |
+| [`06_Calendar/`](06_Calendar/) | 输出日历   | 多代码段、远调用、参数传递方式、Zeller 公式与 C 反汇编 |
+| [`07_CalendarMulti/`](07_CalendarMulti/) | 多模块日历 | 4 个源文件、PUBLIC/EXTRN、宏汇编、call 机器码对比 |
+| [`08_Salary/`](08_Salary/) | 工资计算     | data/table 双段、32 位除法防溢出、多模块声明与右对齐输出 |
+| [`09_BiosInt/`](09_BiosInt/) | 课堂作业：BIOS 中断 | INT 16h 读键、INT 10h 显示、Shift 退出、不用 INT 21h |
+| [`09_Overflow/`](09_Overflow/) | 重写溢出中断服务程序 | 标志寄存器、中断向量、重写 INT 4、C 内联汇编检测 OF |
 | [`Exercise/`](Exercise/) | 小练习：进制转换 | 十六进制转十进制、十进制转十六进制                     |
 | [`tools/`](tools/)       | 工具             | MASM 5.0、LINK 3.60、DEBUG                             |
 
