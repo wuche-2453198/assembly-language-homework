@@ -1,0 +1,298 @@
+; 第六次作业（7）：CALENDAR.C 的反汇编与注释
+; 编译：gcc -m32 -O0 -c CALENDAR.C -o CALENDAR.O
+; 反汇编：objdump -dr -Mintel --insn-width=16 CALENDAR.O
+;
+; 32 位 cdecl：参数从右向左压栈，调用者清理。
+; month_days 是 const int[12]，位于 .rdata+0x60；
+; month_names 是 12 个字符串指针组成的数组，位于 .data。
+; main 的栈帧：year=[esp+0x1c]，month=[esp+0x18]，days=[esp+0x20]，
+;               i=[esp+0x24]，day=[esp+0x28]，weekday=[esp+0x2c]。
+;
+; 说明：-O0 下编译器仍会把“除以常数”优化成乘法、移位和修正；
+;       下面按函数和基本块注释，关键数学步骤都标出。
+
+
+00000000 <__ZL7is_leapi>:            ; is_leap(year)
+   0:  55                                               push   ebp                             ; 保存调用者帧指针
+   1:  89 e5                                            mov    ebp,esp                         ; 建立 is_leap 的栈帧
+   3:  8b 45 08                                         mov    eax,DWORD PTR [ebp+0x8]         ; eax = year
+   6:  83 e0 03                                         and    eax,0x3                         ; eax = year & 3，相当于 year % 4
+   9:  85 c0                                            test   eax,eax                         ; 测试 year % 4
+   b:  74 07                                            je     14 <__ZL7is_leapi+0x14>         ; 能被 4 整除则继续判断
+   d:  b8 00 00 00 00                                   mov    eax,0x0                         ; 不能整除，返回 0
+  12:  eb 50                                            jmp    64 <__ZL7is_leapi+0x64>         ; 跳到函数出口
+  14:  8b 4d 08                                         mov    ecx,DWORD PTR [ebp+0x8]         ; ecx = year
+  17:  b8 1f 85 eb 51                                   mov    eax,0x51eb851f                  ; 除以 100 的魔数
+  1c:  f7 e9                                            imul   ecx                             ; 有符号乘法
+  1e:  c1 fa 05                                         sar    edx,0x5                         ; 取高半部分并右移，得到 year/100
+  21:  89 c8                                            mov    eax,ecx                         ; eax = year
+  23:  c1 f8 1f                                         sar    eax,0x1f                        ; 取符号位
+  26:  29 c2                                            sub    edx,eax                         ; edx = year/100
+  28:  89 d0                                            mov    eax,edx                         ; eax = year/100
+  2a:  6b c0 64                                         imul   eax,eax,0x64                    ; eax = (year/100)*100
+  2d:  29 c1                                            sub    ecx,eax                         ; ecx = year%100
+  2f:  89 c8                                            mov    eax,ecx                         ; eax = year%100
+  31:  85 c0                                            test   eax,eax                         ; 测试 year%100
+  33:  74 07                                            je     3c <__ZL7is_leapi+0x3c>         ; 为 0 则继续判断 400
+  35:  b8 01 00 00 00                                   mov    eax,0x1                         ; 不能被 100 整除，返回 1
+  3a:  eb 28                                            jmp    64 <__ZL7is_leapi+0x64>         ; 跳到函数出口
+  3c:  8b 4d 08                                         mov    ecx,DWORD PTR [ebp+0x8]         ; eax = year
+  3f:  b8 1f 85 eb 51                                   mov    eax,0x51eb851f                  ; 除以 400 的魔数
+  44:  f7 e9                                            imul   ecx                            
+  46:  c1 fa 07                                         sar    edx,0x7                         ; 取 year/400
+  49:  89 c8                                            mov    eax,ecx                         ; eax = year
+  4b:  c1 f8 1f                                         sar    eax,0x1f                        ; 取符号位
+  4e:  29 c2                                            sub    edx,eax                         ; edx = year/400
+  50:  89 d0                                            mov    eax,edx                         ; eax = year/400
+  52:  69 c0 90 01 00 00                                imul   eax,eax,0x190                   ; eax = (year/400)*400
+  58:  29 c1                                            sub    ecx,eax                         ; ecx = year%400
+  5a:  89 c8                                            mov    eax,ecx                         ; eax = year%400
+  5c:  85 c0                                            test   eax,eax                         ; 测试 year%400
+  5e:  0f 94 c0                                         sete   al                              ; sete：余数为 0 时 AL=1
+  61:  0f b6 c0                                         movzx  eax,al                          ; 零扩展为 32 位返回值
+  64:  5d                                               pop    ebp                             ; 恢复栈帧
+  65:  c3                                               ret                                    ; 返回
+
+00000066 <__ZL13days_in_monthii>:     ; days_in_month(year, month)
+  66:  55                                               push   ebp                             ; 保存调用者帧指针
+  67:  89 e5                                            mov    ebp,esp                         ; 建立 days_in_month 的栈帧
+  69:  83 ec 28                                         sub    esp,0x28                        ; 局部变量 days
+  6c:  8b 45 0c                                         mov    eax,DWORD PTR [ebp+0xc]         ; eax = month
+  6f:  83 e8 01                                         sub    eax,0x1                         ; eax = month-1
+  72:  8b 04 85 60 00 00 00                             mov    eax,DWORD PTR [eax*4+0x60]      ; days = month_days[month-1]（.rdata+0x60）
+  79:  89 45 f4                                         mov    DWORD PTR [ebp-0xc],eax         ; 保存 days
+  7c:  83 7d 0c 02                                      cmp    DWORD PTR [ebp+0xc],0x2         ; month 是否等于 2
+  80:  75 16                                            jne    98 <__ZL13days_in_monthii+0x32> ; 不是二月，直接返回
+  82:  8b 45 08                                         mov    eax,DWORD PTR [ebp+0x8]         ; eax = year
+  85:  89 04 24                                         mov    DWORD PTR [esp],eax             ; is_leap 的参数
+  88:  e8 73 ff ff ff                                   call   0 <__ZL7is_leapi>               ; 调用 is_leap(year)
+  8d:  85 c0                                            test   eax,eax                         ; 测试返回值
+  8f:  74 07                                            je     98 <__ZL13days_in_monthii+0x32> ; 不是闰年，返回 28 天
+  91:  b8 01 00 00 00                                   mov    eax,0x1                         ; eax = 1
+  96:  eb 05                                            jmp    9d <__ZL13days_in_monthii+0x37> ; 跳过后面的 eax=0
+  98:  b8 00 00 00 00                                   mov    eax,0x0                         ; eax = 0
+  9d:  84 c0                                            test   al,al                           ; 测试闰年标志
+  9f:  74 04                                            je     a5 <__ZL13days_in_monthii+0x3f> ; 不闰年，直接返回
+  a1:  83 45 f4 01                                      add    DWORD PTR [ebp-0xc],0x1         ; 闰年，days++
+  a5:  8b 45 f4                                         mov    eax,DWORD PTR [ebp-0xc]         ; eax = days
+  a8:  c9                                               leave                                  ; 恢复栈帧
+  a9:  c3                                               ret                                    ; 返回
+
+000000aa <__ZL13first_weekdayii>:     ; first_weekday(year, month)
+  aa:  55                                               push   ebp                             ; 保存调用者帧指针
+  ab:  89 e5                                            mov    ebp,esp                         ; 建立 first_weekday 的栈帧
+  ad:  83 ec 10                                         sub    esp,0x10                        ; 局部变量 k、j、h
+  b0:  83 7d 0c 02                                      cmp    DWORD PTR [ebp+0xc],0x2         ; month 和 2 比较
+  b4:  7f 08                                            jg     be <__ZL13first_weekdayii+0x14> ; month > 2 时不用调整
+  b6:  83 45 0c 0c                                      add    DWORD PTR [ebp+0xc],0xc         ; month += 12
+  ba:  83 6d 08 01                                      sub    DWORD PTR [ebp+0x8],0x1         ; year--
+  be:  8b 4d 08                                         mov    ecx,DWORD PTR [ebp+0x8]         ; ecx = year
+  c1:  b8 1f 85 eb 51                                   mov    eax,0x51eb851f                  ; 除以 100 的魔数
+  c6:  f7 e9                                            imul   ecx                            
+  c8:  c1 fa 05                                         sar    edx,0x5                         ; 得到 year/100
+  cb:  89 c8                                            mov    eax,ecx                         ; eax = year
+  cd:  c1 f8 1f                                         sar    eax,0x1f                        ; 取符号位
+  d0:  29 c2                                            sub    edx,eax                         ; edx = year/100
+  d2:  89 d0                                            mov    eax,edx                         ; eax = year/100
+  d4:  6b c0 64                                         imul   eax,eax,0x64                    ; eax = (year/100)*100
+  d7:  29 c1                                            sub    ecx,eax                         ; ecx = year%100
+  d9:  89 c8                                            mov    eax,ecx                         ; eax = year%100
+  db:  89 45 fc                                         mov    DWORD PTR [ebp-0x4],eax         ; k = year%100
+  de:  8b 4d 08                                         mov    ecx,DWORD PTR [ebp+0x8]         ; ecx = year
+  e1:  ba 1f 85 eb 51                                   mov    edx,0x51eb851f                  ; 除以 100 的魔数
+  e6:  89 c8                                            mov    eax,ecx                        
+  e8:  f7 ea                                            imul   edx                             ; 有符号乘法
+  ea:  c1 fa 05                                         sar    edx,0x5                         ; 得到 year/100
+  ed:  89 c8                                            mov    eax,ecx                         ; eax = year
+  ef:  c1 f8 1f                                         sar    eax,0x1f                        ; 取符号位
+  f2:  29 c2                                            sub    edx,eax                         ; edx = year/100
+  f4:  89 d0                                            mov    eax,edx                         ; eax = year/100
+  f6:  89 45 f8                                         mov    DWORD PTR [ebp-0x8],eax         ; j = year/100
+  f9:  8b 45 0c                                         mov    eax,DWORD PTR [ebp+0xc]         ; eax = month
+  fc:  8d 50 01                                         lea    edx,[eax+0x1]                   ; month+1
+  ff:  89 d0                                            mov    eax,edx                         ; eax = month+1
+ 101:  01 c0                                            add    eax,eax                         ; eax = 2*(month+1)
+ 103:  01 d0                                            add    eax,edx                         ; eax = 3*(month+1)
+ 105:  c1 e0 02                                         shl    eax,0x2                         ; eax = 12*(month+1)
+ 108:  8d 0c 10                                         lea    ecx,[eax+edx*1]                 ; ecx = 13*(month+1)
+ 10b:  ba 67 66 66 66                                   mov    edx,0x66666667                  ; 除以 5 的魔数
+ 110:  89 c8                                            mov    eax,ecx                        
+ 112:  f7 ea                                            imul   edx                             ; 有符号乘法
+ 114:  d1 fa                                            sar    edx,1                           ; 右移得到 13*(month+1)/5
+ 116:  89 c8                                            mov    eax,ecx                         ; eax = 13*(month+1)
+ 118:  c1 f8 1f                                         sar    eax,0x1f                        ; 取符号位
+ 11b:  29 c2                                            sub    edx,eax                         ; edx = 13*(month+1)/5
+ 11d:  89 d0                                            mov    eax,edx                         ; eax = term1
+ 11f:  8d 50 01                                         lea    edx,[eax+0x1]                   ; term1 + 1
+ 122:  8b 45 fc                                         mov    eax,DWORD PTR [ebp-0x4]         ; eax = k
+ 125:  8d 0c 02                                         lea    ecx,[edx+eax*1]                 ; ecx = term1 + 1 + k
+ 128:  8b 45 fc                                         mov    eax,DWORD PTR [ebp-0x4]         ; eax = k
+ 12b:  8d 50 03                                         lea    edx,[eax+0x3]                   ; edx = k+3
+ 12e:  85 c0                                            test   eax,eax                         ; 测试 k
+ 130:  0f 48 c2                                         cmovs  eax,edx                         ; 负数时用 k+3 修正
+ 133:  c1 f8 02                                         sar    eax,0x2                         ; eax = k/4
+ 136:  01 c1                                            add    ecx,eax                         ; ecx += k/4
+ 138:  8b 45 f8                                         mov    eax,DWORD PTR [ebp-0x8]         ; eax = j
+ 13b:  8d 50 03                                         lea    edx,[eax+0x3]                   ; edx = j+3
+ 13e:  85 c0                                            test   eax,eax                         ; 测试 j
+ 140:  0f 48 c2                                         cmovs  eax,edx                         ; 负数修正
+ 143:  c1 f8 02                                         sar    eax,0x2                         ; eax = j/4
+ 146:  01 c1                                            add    ecx,eax                         ; ecx += j/4
+ 148:  8b 55 f8                                         mov    edx,DWORD PTR [ebp-0x8]         ; edx = j
+ 14b:  89 d0                                            mov    eax,edx                         ; eax = j
+ 14d:  c1 e0 02                                         shl    eax,0x2                         ; eax = 4j
+ 150:  01 d0                                            add    eax,edx                         ; eax = 5j
+ 152:  01 c1                                            add    ecx,eax                         ; ecx = 1 + term1 + k + k/4 + j/4 + 5j
+ 154:  b8 93 24 49 92                                   mov    eax,0x92492493                  ; 除以 7 的魔数
+ 159:  f7 e9                                            imul   ecx                             ; 有符号乘法
+ 15b:  8d 04 11                                         lea    eax,[ecx+edx*1]                 ; 取商
+ 15e:  c1 f8 02                                         sar    eax,0x2                         ; 右移得到 sum/7
+ 161:  89 c2                                            mov    edx,eax                         ; edx = sum/7
+ 163:  89 c8                                            mov    eax,ecx                         ; eax = sum
+ 165:  c1 f8 1f                                         sar    eax,0x1f                        ; 取符号位
+ 168:  29 c2                                            sub    edx,eax                         ; edx = sum/7
+ 16a:  89 d0                                            mov    eax,edx                         ; eax = sum/7
+ 16c:  89 45 f4                                         mov    DWORD PTR [ebp-0xc],eax         ; h = sum/7（这里保存中间商）
+ 16f:  8b 55 f4                                         mov    edx,DWORD PTR [ebp-0xc]         ; edx = 商
+ 172:  89 d0                                            mov    eax,edx                         ; eax = 商
+ 174:  c1 e0 03                                         shl    eax,0x3                         ; eax = 8*商
+ 177:  29 d0                                            sub    eax,edx                         ; eax = 7*商
+ 179:  29 c1                                            sub    ecx,eax                         ; ecx = sum - 7*商，即 sum%7
+ 17b:  89 c8                                            mov    eax,ecx                         ; eax = sum%7
+ 17d:  89 45 f4                                         mov    DWORD PTR [ebp-0xc],eax         ; h = sum%7
+ 180:  8b 45 f4                                         mov    eax,DWORD PTR [ebp-0xc]         ; eax = h
+ 183:  8d 48 06                                         lea    ecx,[eax+0x6]                   ; ecx = h+6
+ 186:  b8 93 24 49 92                                   mov    eax,0x92492493                  ; 除以 7 的魔数
+ 18b:  f7 e9                                            imul   ecx                             ; 有符号乘法
+ 18d:  8d 04 11                                         lea    eax,[ecx+edx*1]                 ; 取商
+ 190:  c1 f8 02                                         sar    eax,0x2                         ; 右移得到 (h+6)/7
+ 193:  89 c2                                            mov    edx,eax                         ; edx = (h+6)/7
+ 195:  89 c8                                            mov    eax,ecx                         ; eax = h+6
+ 197:  c1 f8 1f                                         sar    eax,0x1f                        ; 取符号位
+ 19a:  29 c2                                            sub    edx,eax                         ; edx = (h+6)/7
+ 19c:  89 d0                                            mov    eax,edx                         ; eax = (h+6)/7
+ 19e:  89 c2                                            mov    edx,eax                         ; edx = 商
+ 1a0:  c1 e2 03                                         shl    edx,0x3                         ; edx = 8*商
+ 1a3:  29 c2                                            sub    edx,eax                         ; edx = 7*商
+ 1a5:  89 c8                                            mov    eax,ecx                         ; eax = h+6
+ 1a7:  29 d0                                            sub    eax,edx                         ; eax = (h+6)%7，即 0=Sunday
+ 1a9:  c9                                               leave                                  ; 恢复栈帧
+ 1aa:  c3                                               ret                                    ; 返回
+
+000001ab <_main>:                     ; main()
+ 1ab:  55                                               push   ebp                             ; 保存调用者帧指针
+ 1ac:  89 e5                                            mov    ebp,esp                         ; 建立 main 的栈帧
+ 1ae:  83 e4 f0                                         and    esp,0xfffffff0                  ; 栈按 16 字节对齐
+ 1b1:  83 ec 30                                         sub    esp,0x30                        ; 局部变量：year、month、days、weekday、i、day
+ 1b4:  e8 00 00 00 00                                   call   1b9 <_main+0xe>                 ; C 运行时初始化
+ 1b9:  c7 04 24 90 00 00 00                             mov    DWORD PTR [esp],0x90            ; printf 参数：年份提示（.rdata+0x90）
+ 1c0:  e8 00 00 00 00                                   call   1c5 <_main+0x1a>                ; printf("Please input year (1900-2099): ")
+ 1c5:  8d 44 24 1c                                      lea    eax,[esp+0x1c]                  ; eax = &year
+ 1c9:  89 44 24 04                                      mov    DWORD PTR [esp+0x4],eax         ; scanf 的第二参数 &year
+ 1cd:  c7 04 24 b0 00 00 00                             mov    DWORD PTR [esp],0xb0            ; scanf 格式串 "%d"（.rdata+0xb0）
+ 1d4:  e8 00 00 00 00                                   call   1d9 <_main+0x2e>                ; scanf("%d", &year)
+ 1d9:  83 f8 01                                         cmp    eax,0x1                         ; scanf 返回值是否为 1
+ 1dc:  75 16                                            jne    1f4 <_main+0x49>                ; 不是 1 则年份无效
+ 1de:  8b 44 24 1c                                      mov    eax,DWORD PTR [esp+0x1c]        ; eax = year
+ 1e2:  3d 6b 07 00 00                                   cmp    eax,0x76b                       ; year 和 1900 比较
+ 1e7:  7e 0b                                            jle    1f4 <_main+0x49>                ; year < 1900 则无效
+ 1e9:  8b 44 24 1c                                      mov    eax,DWORD PTR [esp+0x1c]        ; eax = year
+ 1ed:  3d 33 08 00 00                                   cmp    eax,0x833                       ; year 和 2099 比较
+ 1f2:  7e 07                                            jle    1fb <_main+0x50>                ; year <= 2099 则有效
+ 1f4:  b8 01 00 00 00                                   mov    eax,0x1                         ; 无效标志 = 1
+ 1f9:  eb 05                                            jmp    200 <_main+0x55>               
+ 1fb:  b8 00 00 00 00                                   mov    eax,0x0                         ; 有效标志 = 0
+ 200:  84 c0                                            test   al,al                           ; 测试标志
+ 202:  74 16                                            je     21a <_main+0x6f>                ; 有效则读月份
+ 204:  c7 04 24 b3 00 00 00                             mov    DWORD PTR [esp],0xb3            ; puts 参数：年份错误信息（.rdata+0xb3）
+ 20b:  e8 00 00 00 00                                   call   210 <_main+0x65>                ; puts("Invalid year.")
+ 210:  b8 01 00 00 00                                   mov    eax,0x1                         ; 返回 1
+ 215:  e9 4d 01 00 00                                   jmp    367 <_main+0x1bc>               ; 跳到函数出口
+ 21a:  c7 04 24 c1 00 00 00                             mov    DWORD PTR [esp],0xc1            ; printf 参数：月份提示（.rdata+0xc1）
+ 221:  e8 00 00 00 00                                   call   226 <_main+0x7b>                ; printf("Please input month (1-12): ")
+ 226:  8d 44 24 18                                      lea    eax,[esp+0x18]                  ; eax = &month
+ 22a:  89 44 24 04                                      mov    DWORD PTR [esp+0x4],eax         ; scanf 的第二参数 &month
+ 22e:  c7 04 24 b0 00 00 00                             mov    DWORD PTR [esp],0xb0            ; scanf 格式串 "%d"
+ 235:  e8 00 00 00 00                                   call   23a <_main+0x8f>                ; scanf("%d", &month)
+ 23a:  83 f8 01                                         cmp    eax,0x1                         ; scanf 返回值是否为 1
+ 23d:  75 11                                            jne    250 <_main+0xa5>                ; 不是 1 则月份无效
+ 23f:  8b 44 24 18                                      mov    eax,DWORD PTR [esp+0x18]        ; eax = month
+ 243:  85 c0                                            test   eax,eax                         ; 测试 month
+ 245:  7e 09                                            jle    250 <_main+0xa5>                ; month <= 0 则无效
+ 247:  8b 44 24 18                                      mov    eax,DWORD PTR [esp+0x18]        ; eax = month
+ 24b:  83 f8 0c                                         cmp    eax,0xc                         ; month 和 12 比较
+ 24e:  7e 07                                            jle    257 <_main+0xac>                ; month <= 12 则有效
+ 250:  b8 01 00 00 00                                   mov    eax,0x1                         ; 无效标志 = 1
+ 255:  eb 05                                            jmp    25c <_main+0xb1>               
+ 257:  b8 00 00 00 00                                   mov    eax,0x0                         ; 有效标志 = 0
+ 25c:  84 c0                                            test   al,al                           ; 测试标志
+ 25e:  74 16                                            je     276 <_main+0xcb>                ; 有效则继续
+ 260:  c7 04 24 dd 00 00 00                             mov    DWORD PTR [esp],0xdd            ; puts 参数：月份错误信息（.rdata+0xdd）
+ 267:  e8 00 00 00 00                                   call   26c <_main+0xc1>                ; puts("Invalid month.")
+ 26c:  b8 01 00 00 00                                   mov    eax,0x1                         ; 返回 1
+ 271:  e9 f1 00 00 00                                   jmp    367 <_main+0x1bc>               ; 跳到函数出口
+ 276:  8b 54 24 18                                      mov    edx,DWORD PTR [esp+0x18]        ; edx = month
+ 27a:  8b 44 24 1c                                      mov    eax,DWORD PTR [esp+0x1c]        ; eax = year
+ 27e:  89 54 24 04                                      mov    DWORD PTR [esp+0x4],edx         ; days_in_month 第二个参数：month
+ 282:  89 04 24                                         mov    DWORD PTR [esp],eax             ; days_in_month 第一个参数：year
+ 285:  e8 dc fd ff ff                                   call   66 <__ZL13days_in_monthii>      ; 调用 days_in_month(year, month)
+ 28a:  89 44 24 20                                      mov    DWORD PTR [esp+0x20],eax        ; days = 返回值
+ 28e:  8b 54 24 18                                      mov    edx,DWORD PTR [esp+0x18]        ; edx = month
+ 292:  8b 44 24 1c                                      mov    eax,DWORD PTR [esp+0x1c]        ; eax = year
+ 296:  89 54 24 04                                      mov    DWORD PTR [esp+0x4],edx         ; first_weekday 第二个参数：month
+ 29a:  89 04 24                                         mov    DWORD PTR [esp],eax             ; first_weekday 第一个参数：year
+ 29d:  e8 08 fe ff ff                                   call   aa <__ZL13first_weekdayii>      ; 调用 first_weekday(year, month)
+ 2a2:  89 44 24 2c                                      mov    DWORD PTR [esp+0x2c],eax        ; weekday = 返回值
+ 2a6:  8b 44 24 18                                      mov    eax,DWORD PTR [esp+0x18]        ; eax = month
+ 2aa:  83 e8 01                                         sub    eax,0x1                         ; eax = month-1
+ 2ad:  8b 14 85 00 00 00 00                             mov    edx,DWORD PTR [eax*4+0x0]       ; month_names[month-1]
+ 2b4:  8b 44 24 1c                                      mov    eax,DWORD PTR [esp+0x1c]        ; eax = year
+ 2b8:  89 54 24 08                                      mov    DWORD PTR [esp+0x8],edx         ; printf 第三个参数：月份名
+ 2bc:  89 44 24 04                                      mov    DWORD PTR [esp+0x4],eax         ; printf 第二个参数：year
+ 2c0:  c7 04 24 ec 00 00 00                             mov    DWORD PTR [esp],0xec            ; printf 格式串 "%d  %s\n"（.rdata+0xec）
+ 2c7:  e8 00 00 00 00                                   call   2cc <_main+0x121>               ; printf("%d  %s\n", year, month_names[month-1])
+ 2cc:  c7 04 24 f5 00 00 00                             mov    DWORD PTR [esp],0xf5            ; puts 参数：星期表头（.rdata+0xf5）
+ 2d3:  e8 00 00 00 00                                   call   2d8 <_main+0x12d>               ; puts("Su Mo Tu We Th Fr Sa")
+ 2d8:  c7 44 24 24 00 00 00 00                          mov    DWORD PTR [esp+0x24],0x0        ; i = 0
+ 2e0:  8b 44 24 24                                      mov    eax,DWORD PTR [esp+0x24]        ; eax = i
+ 2e4:  3b 44 24 2c                                      cmp    eax,DWORD PTR [esp+0x2c]        ; i 和 weekday 比较
+ 2e8:  7d 13                                            jge    2fd <_main+0x152>               ; i >= weekday 时开始打印日期
+ 2ea:  c7 04 24 0a 01 00 00                             mov    DWORD PTR [esp],0x10a           ; printf 参数：三个空格（.rdata+0x10a）
+ 2f1:  e8 00 00 00 00                                   call   2f6 <_main+0x14b>               ; printf("   ")
+ 2f6:  83 44 24 24 01                                   add    DWORD PTR [esp+0x24],0x1        ; i++
+ 2fb:  eb e3                                            jmp    2e0 <_main+0x135>               ; 继续打印前导空格
+ 2fd:  c7 44 24 28 01 00 00 00                          mov    DWORD PTR [esp+0x28],0x1        ; day = 1
+ 305:  8b 44 24 28                                      mov    eax,DWORD PTR [esp+0x28]        ; eax = day
+ 309:  3b 44 24 20                                      cmp    eax,DWORD PTR [esp+0x20]        ; day 和 days 比较
+ 30d:  7f 40                                            jg     34f <_main+0x1a4>               ; day > days 时结束
+ 30f:  8b 44 24 28                                      mov    eax,DWORD PTR [esp+0x28]        ; eax = day
+ 313:  89 44 24 04                                      mov    DWORD PTR [esp+0x4],eax         ; printf 第二个参数：day
+ 317:  c7 04 24 0e 01 00 00                             mov    DWORD PTR [esp],0x10e           ; 格式串 "%2d "（.rdata+0x10e）
+ 31e:  e8 00 00 00 00                                   call   323 <_main+0x178>               ; printf("%2d ", day)
+ 323:  83 44 24 2c 01                                   add    DWORD PTR [esp+0x2c],0x1        ; weekday++
+ 328:  83 7c 24 2c 07                                   cmp    DWORD PTR [esp+0x2c],0x7        ; weekday 和 7 比较
+ 32d:  0f 94 c0                                         sete   al                              ; sete：weekday==7 时 AL=1
+ 330:  84 c0                                            test   al,al                           ; 测试 AL
+ 332:  74 14                                            je     348 <_main+0x19d>               ; 未到星期六末尾，继续
+ 334:  c7 04 24 0a 00 00 00                             mov    DWORD PTR [esp],0xa             ; putchar 参数：换行
+ 33b:  e8 00 00 00 00                                   call   340 <_main+0x195>               ; putchar('\n')
+ 340:  c7 44 24 2c 00 00 00 00                          mov    DWORD PTR [esp+0x2c],0x0        ; weekday = 0
+ 348:  83 44 24 28 01                                   add    DWORD PTR [esp+0x28],0x1        ; day++
+ 34d:  eb b6                                            jmp    305 <_main+0x15a>               ; 继续打印下一天
+ 34f:  83 7c 24 2c 00                                   cmp    DWORD PTR [esp+0x2c],0x0        ; weekday 和 0 比较
+ 354:  74 0c                                            je     362 <_main+0x1b7>               ; 最后一行已换行则结束
+ 356:  c7 04 24 0a 00 00 00                             mov    DWORD PTR [esp],0xa             ; putchar 参数：换行
+ 35d:  e8 00 00 00 00                                   call   362 <_main+0x1b7>               ; putchar('\n')
+ 362:  b8 00 00 00 00                                   mov    eax,0x0                         ; 返回 0
+ 367:  c9                                               leave                                  ; 恢复栈帧
+ 368:  c3                                               ret                                    ; 返回
+ 369:  90                                               nop                                    ; 对齐填充
+ 36a:  90                                               nop                                    ; 对齐填充
+ 36b:  90                                               nop                                    ; 对齐填充
+
+; 观察重点：
+; 1. is_leap 依次检查 year%4、year%100、year%400；1900 不是闰年，2000 是闰年。
+; 2. days_in_month 先查 month_days 表，二月再根据 is_leap 决定是否加 1。
+; 3. first_weekday 使用 Zeller 同余式，最后把 h 转成 0=Sunday..6=Saturday。
+; 4. main 先调用 days_in_month、first_weekday，再打印年份、月份和日期。
+; 5. 每个日期用 "%2d " 输出，因此每列占 3 个字符；前导空格由 weekday 决定。
