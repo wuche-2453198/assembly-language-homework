@@ -1,0 +1,39 @@
+; 第九次作业：OVERFLOW.C 的运行结果与关键反汇编
+;
+; 运行（64 位 gcc）：
+;   gcc -O0 OVERFLOW.C -o OVERFLOW_C.EXE
+;   OVERFLOW_C.EXE
+;
+; 输出：
+;   C default : 2147483647 + 1 = -2147483648  (no error reported)
+;   inline asm: overflow detected, result discarded
+;   inline asm: 100 + 200 = 300
+;
+; 32 位反汇编（gcc -m32 -O0 -c，objdump -dr -Mintel）：
+; add_overflow 中先 add，紧接着 seto，把 OF 取到 DL；
+; 没有使用 JO / JNO 跳转。
+
+00000000 <__ZL12add_overflowiiPi>:
+   0:	55                                              	push   ebp
+   1:	89 e5                                           	mov    ebp,esp
+   3:	53                                              	push   ebx
+   4:	83 ec 10                                        	sub    esp,0x10
+   7:	8b 4d 10                                        	mov    ecx,DWORD PTR [ebp+0x10]
+   a:	8b 55 08                                        	mov    edx,DWORD PTR [ebp+0x8]
+   d:	8b 5d 0c                                        	mov    ebx,DWORD PTR [ebp+0xc]
+  10:	89 d0                                           	mov    eax,edx
+  12:	01 d8                                           	add    eax,ebx
+  14:	89 01                                           	mov    DWORD PTR [ecx],eax
+  16:	0f 90 c2                                        	seto   dl
+  19:	88 55 fb                                        	mov    BYTE PTR [ebp-0x5],dl
+  1c:	0f b6 45 fb                                     	movzx  eax,BYTE PTR [ebp-0x5]
+  20:	83 c4 10                                        	add    esp,0x10
+  23:	5b                                              	pop    ebx
+  24:	5d                                              	pop    ebp
+  25:	c3                                              	ret
+
+; 说明：
+; 1. add eax,ebx 之后 OF 可能被置 1；
+; 2. seto dl 把 OF 复制到 DL（0 或 1），不做跳转；
+; 3. 函数返回这个字节，main 根据它决定是否采用结果；
+; 4. 对比 C 的默认行为：2147483647+1 回绕成 -2147483648，程序不报错。
