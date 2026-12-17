@@ -1,0 +1,616 @@
+[
+  {
+    "id": "01",
+    "size": [
+      3164,
+      1736
+    ],
+    "box": [
+      205,
+      517,
+      1053,
+      750
+    ],
+    "title": "霍尔实验接线",
+    "reference": "接线如右图所示；仪器先预热10分钟。",
+    "kind": "印刷及投影",
+    "corners": [
+      12,
+      29,
+      3153,
+      22,
+      3155,
+      1680,
+      15,
+      1712
+    ],
+    "source_sha256": "67c8174cb978425e9aaf5e70136c4c1361119dd3fd552380a2e0360296b743a2",
+    "auto": false,
+    "hashes": {
+      "rolling": {
+        "gray": "cf1bd8d5ec396f7c42d59e2221d52d01b89740269d22175f7da05abb58877c21",
+        "enhanced": "dcf25e88148e6ba11261e1e2856da0486d8b037fc7d2d7328194ddd898b762dd",
+        "otsu": "fd590b5f59bebac56010f28bb2adcb6a260fd67a91f19f09b53770ba8963c861",
+        "sauvola": "d314f0a84f7a8063fd1539edadc335ce5e68ea62dbc5ba647ea5a0ffef3c7942",
+        "binary": "f37de6d229e7d3461b4ae9113c73aa615f9321e1037e4e89b8037e4eff3ff5c7"
+      },
+      "neon": {
+        "gray": "cf1bd8d5ec396f7c42d59e2221d52d01b89740269d22175f7da05abb58877c21",
+        "enhanced": "dcf25e88148e6ba11261e1e2856da0486d8b037fc7d2d7328194ddd898b762dd",
+        "otsu": "fd590b5f59bebac56010f28bb2adcb6a260fd67a91f19f09b53770ba8963c861",
+        "sauvola": "d314f0a84f7a8063fd1539edadc335ce5e68ea62dbc5ba647ea5a0ffef3c7942",
+        "binary": "f37de6d229e7d3461b4ae9113c73aa615f9321e1037e4e89b8037e4eff3ff5c7"
+      }
+    },
+    "prediction": {
+      "gray": "接线如右图所示；\n仪器先预热10分钟。",
+      "enhanced": "接线如右图所示；\n仪器先预热10分钟。",
+      "otsu": "接线如右图所示；\n仪器先预热10分钟。",
+      "sauvola": "接线如右图所示；\n仪器先预热10分钟。",
+      "binary": "接线如右图所示；\n仪器先预热10分钟。"
+    }
+  },
+  {
+    "id": "02",
+    "size": [
+      2890,
+      1610
+    ],
+    "box": [
+      155,
+      200,
+      1620,
+      375
+    ],
+    "title": "传感器灵敏度",
+    "reference": "3.测定霍尔传感器的灵敏度K",
+    "kind": "印刷及投影",
+    "source_sha256": "a0beaef6cef2ae11ab7dc8301f6444c18f7e247cb80c726675dff92eb0cae5cd",
+    "auto": false,
+    "hashes": {
+      "rolling": {
+        "gray": "cc211613d46aff2c2337bcf70568019fc42de51a2ddb012a126a95ad33aa7f31",
+        "enhanced": "57d76d23d41972f05085ce1addff3cb598606b726c2302de7d3c6d0af01c6709",
+        "otsu": "7b2c03d4813a5dde1cdd1a64bb1e610a78b408d7575a33969ca58128661f1d3b",
+        "sauvola": "039e98eef0e19bd22a674eb48e965aa8b78fe2b01deec9db80d078fab08556d7",
+        "binary": "35a652a373d15c040b1dd2c6d3e79470e075175972b4fafda7c413622eafd049"
+      },
+      "neon": {
+        "gray": "cc211613d46aff2c2337bcf70568019fc42de51a2ddb012a126a95ad33aa7f31",
+        "enhanced": "57d76d23d41972f05085ce1addff3cb598606b726c2302de7d3c6d0af01c6709",
+        "otsu": "7b2c03d4813a5dde1cdd1a64bb1e610a78b408d7575a33969ca58128661f1d3b",
+        "sauvola": "039e98eef0e19bd22a674eb48e965aa8b78fe2b01deec9db80d078fab08556d7",
+        "binary": "35a652a373d15c040b1dd2c6d3e79470e075175972b4fafda7c413622eafd049"
+      }
+    },
+    "prediction": {
+      "gray": "3.测定霍尔传感器的灵敏度K",
+      "enhanced": "3.测定霍尔传感器的灵敏度K",
+      "otsu": "3.测定霍尔传感器的灵敏度K",
+      "sauvola": "3.测定霍尔传感器的灵敏度K",
+      "binary": "3.测定霍尔传感鄙的灵敏度K"
+    }
+  },
+  {
+    "id": "03",
+    "size": [
+      2768,
+      3987
+    ],
+    "box": [
+      115,
+      674,
+      1240,
+      803
+    ],
+    "title": "高数选择题",
+    "reference": "偏导数存在，则m,n需满足的条件是（ ）.",
+    "kind": "印刷及投影",
+    "source_sha256": "e3f6f55fd791249d2f7a2364ab988c7228acf469e4527764158cb50e9c6bc4b4",
+    "auto": false,
+    "hashes": {
+      "rolling": {
+        "gray": "e9827edf1e0f6a69f4458df8ea65fd1d940e2170817717fdcb97f269d723a981",
+        "enhanced": "bb0a289a22adf34b42ad204b63fc2bb382401a35e4284ef581f0a4b914d3e2ce",
+        "otsu": "a1aca8dbdfb73a53b3bac82f210a029ee333a5746a9e94717a6a93ccdc00f116",
+        "sauvola": "a03040d577514a2e0cb8eeb6afbb6d73db8e7bbcacaadac9b6968001c9c02caf",
+        "binary": "025b074ffa9960c207cc14ce5d076e738da5edaf1b1beb620a707b4e21151f8b"
+      },
+      "neon": {
+        "gray": "e9827edf1e0f6a69f4458df8ea65fd1d940e2170817717fdcb97f269d723a981",
+        "enhanced": "bb0a289a22adf34b42ad204b63fc2bb382401a35e4284ef581f0a4b914d3e2ce",
+        "otsu": "a1aca8dbdfb73a53b3bac82f210a029ee333a5746a9e94717a6a93ccdc00f116",
+        "sauvola": "a03040d577514a2e0cb8eeb6afbb6d73db8e7bbcacaadac9b6968001c9c02caf",
+        "binary": "025b074ffa9960c207cc14ce5d076e738da5edaf1b1beb620a707b4e21151f8b"
+      }
+    },
+    "prediction": {
+      "gray": "偏导数存在，则m,n需满足的条件是（",
+      "enhanced": "偏导数存在，则m,n需满足条件是（）",
+      "otsu": "偏导数存在，则m,n無满足条件是（\n）",
+      "sauvola": "偏导数存在，则m,n需满足的条件是（",
+      "binary": "偏导数存在，则m，n需满足条件是（"
+    }
+  },
+  {
+    "id": "04",
+    "size": [
+      2673,
+      3883
+    ],
+    "box": [
+      1620,
+      104,
+      2343,
+      227
+    ],
+    "title": "高数试卷页眉",
+    "reference": "《高等数学（B）下》期中历年题",
+    "kind": "印刷及投影",
+    "source_sha256": "4f7ec12a7dbbd33df138174accbf488e3dac5b1052a87a85054ecc6a686d8e80",
+    "auto": false,
+    "hashes": {
+      "rolling": {
+        "gray": "7a949ac64a9b4d51adffdbd28f3769d2a84bcfb658ad125b8350009865535af5",
+        "enhanced": "28c51198740084fde9ccd7e089c65fed7bec910def56f6439aad739c03165e9f",
+        "otsu": "6e1af39eab527792ca2f4c14426a736c2b7aa9cd3e609e6bb442e24390807ed0",
+        "sauvola": "4576630fd46f0c6954cbb8b14565d14213e3a4096eb14d79a8b6c7082c4c37df",
+        "binary": "3ce94b6ff1cab70f2fe96167293dca13e0be395528488a039ac1455889ae8c88"
+      },
+      "neon": {
+        "gray": "7a949ac64a9b4d51adffdbd28f3769d2a84bcfb658ad125b8350009865535af5",
+        "enhanced": "28c51198740084fde9ccd7e089c65fed7bec910def56f6439aad739c03165e9f",
+        "otsu": "6e1af39eab527792ca2f4c14426a736c2b7aa9cd3e609e6bb442e24390807ed0",
+        "sauvola": "4576630fd46f0c6954cbb8b14565d14213e3a4096eb14d79a8b6c7082c4c37df",
+        "binary": "3ce94b6ff1cab70f2fe96167293dca13e0be395528488a039ac1455889ae8c88"
+      }
+    },
+    "prediction": {
+      "gray": "《高等数学（B）下》期中历年题",
+      "enhanced": "《高等数学（B）下》期中历年题",
+      "otsu": "《高等数学（B）下》期中历年题",
+      "sauvola": "《高等数学（B）下》期中历年题",
+      "binary": "《高等数学（B）下》期中历年题"
+    }
+  },
+  {
+    "id": "05",
+    "size": [
+      2724,
+      3915
+    ],
+    "box": [
+      737,
+      95,
+      2172,
+      328
+    ],
+    "title": "期中试卷标题",
+    "reference": "期中历年题2022-2023学年第二学期期中考试试卷",
+    "kind": "印刷及投影",
+    "source_sha256": "9bee1c407c7a5e1ae355cfb72eaf1ff5246d8ca9ea2c1e86cf00e82b2ff67ceb",
+    "auto": false,
+    "hashes": {
+      "rolling": {
+        "gray": "87802613823b424054d8fc03fd13c2375e20b4b945b5da7425d73b640ca09978",
+        "enhanced": "007d3bff3a361154efd2152abe76c86af2bd3ea07c76deb27b79e4d17f1f2510",
+        "otsu": "1f9fe9fdad5888b529faf05c7de395114b575ed95da30640f22d889eb37e1e7a",
+        "sauvola": "ad118e93fa55932e59e00d0d5084581013988662304ffa6d24982eaa599ae41e",
+        "binary": "93f34dace41f1b232ab2b5a09ce549e2dcbe706f5c1d6dae589bb60c32bfbd7a"
+      },
+      "neon": {
+        "gray": "87802613823b424054d8fc03fd13c2375e20b4b945b5da7425d73b640ca09978",
+        "enhanced": "007d3bff3a361154efd2152abe76c86af2bd3ea07c76deb27b79e4d17f1f2510",
+        "otsu": "1f9fe9fdad5888b529faf05c7de395114b575ed95da30640f22d889eb37e1e7a",
+        "sauvola": "ad118e93fa55932e59e00d0d5084581013988662304ffa6d24982eaa599ae41e",
+        "binary": "93f34dace41f1b232ab2b5a09ce549e2dcbe706f5c1d6dae589bb60c32bfbd7a"
+      }
+    },
+    "prediction": {
+      "gray": "期中历年题\n2022-2023学年第二学期期中考试试卷",
+      "enhanced": "期中历年题\n2022-2023 学年第二学期期中考试试卷",
+      "otsu": "期中历年费\n2022-2023 華年第二半期期中考试试巷",
+      "sauvola": "期中历年题\n2022-2023 学年第二学期期中考试试卷",
+      "binary": "期中历年题\n2022-2023 学年第二学期期中考试试卷"
+    }
+  },
+  {
+    "id": "06",
+    "size": [
+      3072,
+      4096
+    ],
+    "box": [
+      273,
+      1987,
+      2288,
+      2128
+    ],
+    "title": "物理实验册",
+    "reference": "2.用半值法测量信号发生器内阻，请在下方绘制测量电路图。",
+    "kind": "印刷及投影",
+    "corners": [
+      100,
+      600,
+      3000,
+      490,
+      3010,
+      3840,
+      100,
+      3900
+    ],
+    "source_sha256": "67322d89c7798cb29cb991cac2c0651c11733e9ece3a511059dac99240485e65",
+    "auto": false,
+    "hashes": {
+      "rolling": {
+        "gray": "078a0a03c4e45486ffdeeb3dbed9e9ffe5da02fae2451f1447b8f80503d24be8",
+        "enhanced": "8aaa8bf93ec1384f53127857cfbebeffd539701db814fdf2902ead7334cebc89",
+        "otsu": "a742b962608ea7d387f01016a053e2d72544e2a9b28401c39c56e185224e5073",
+        "sauvola": "afe5ea7f230590b364e8d292315054d75c2204d96179648fc0e82817809a2c88",
+        "binary": "fe5df27d8eb3229146cac1c94e3fea05320f3387654c9b86704f61e84fe719fa"
+      },
+      "neon": {
+        "gray": "078a0a03c4e45486ffdeeb3dbed9e9ffe5da02fae2451f1447b8f80503d24be8",
+        "enhanced": "8aaa8bf93ec1384f53127857cfbebeffd539701db814fdf2902ead7334cebc89",
+        "otsu": "a742b962608ea7d387f01016a053e2d72544e2a9b28401c39c56e185224e5073",
+        "sauvola": "afe5ea7f230590b364e8d292315054d75c2204d96179648fc0e82817809a2c88",
+        "binary": "fe5df27d8eb3229146cac1c94e3fea05320f3387654c9b86704f61e84fe719fa"
+      }
+    },
+    "prediction": {
+      "gray": "2．\n用半值法测量信号发生器内阻，请在下方绘制测量电路图。",
+      "enhanced": "2.用半值法测量信号发生器内阻，请在下方绘制测量电路图。",
+      "otsu": "带半值法测量信号发生器内阻，请在下方绘制测量电路图。",
+      "sauvola": "2.用半值法测量信号发生器内阻，请在下方绘制测量电路图。",
+      "binary": "2.用半值法测量信号发生器内阻，请在下方绘制测量电路图。"
+    }
+  },
+  {
+    "id": "07",
+    "size": [
+      4096,
+      3072
+    ],
+    "box": [
+      421,
+      692,
+      788,
+      842
+    ],
+    "title": "电路接线投影",
+    "reference": "接线技巧：",
+    "kind": "印刷及投影",
+    "source_sha256": "e716c9ecd25782069fc72ebad2087429e93633e8ac20f305e6584672d146c465",
+    "auto": false,
+    "hashes": {
+      "rolling": {
+        "gray": "dc47af7a657131788c75ce37da1f595fe24221a0895d55a6b0444ba48d0e01fe",
+        "enhanced": "c951a4e91f7177821c536eef2378ff8f0e3c8546a226c30883279cf7ac3ad228",
+        "otsu": "49f33528e9c83be5b6d1ae697ae9ffb9f37dd54277d767d2a0b5c88cd33442a1",
+        "sauvola": "40a0691d65f69a750da6126f9dd629cc6e34c91cc223aa5288bbefd08917d1cc",
+        "binary": "c3c37cd7cf99e38ed8e39c0e8263f69d3431d09f351899f6318dc69a1141070a"
+      },
+      "neon": {
+        "gray": "dc47af7a657131788c75ce37da1f595fe24221a0895d55a6b0444ba48d0e01fe",
+        "enhanced": "c951a4e91f7177821c536eef2378ff8f0e3c8546a226c30883279cf7ac3ad228",
+        "otsu": "49f33528e9c83be5b6d1ae697ae9ffb9f37dd54277d767d2a0b5c88cd33442a1",
+        "sauvola": "40a0691d65f69a750da6126f9dd629cc6e34c91cc223aa5288bbefd08917d1cc",
+        "binary": "c3c37cd7cf99e38ed8e39c0e8263f69d3431d09f351899f6318dc69a1141070a"
+      }
+    },
+    "prediction": {
+      "gray": "接线技巧：",
+      "enhanced": "接线技巧：",
+      "otsu": "接线技巧：",
+      "sauvola": "接线技巧：",
+      "binary": "接线技巧："
+    }
+  },
+  {
+    "id": "08",
+    "size": [
+      4096,
+      3072
+    ],
+    "box": [
+      2292,
+      701,
+      2716,
+      833
+    ],
+    "title": "示波器投影",
+    "reference": "李萨如图形法",
+    "kind": "印刷及投影",
+    "source_sha256": "e13e31d4c5108b7b025d02f8ed1b9567381413769104255be769eeb16b2831c7",
+    "auto": false,
+    "hashes": {
+      "rolling": {
+        "gray": "b20043c113e5e980e485853c22739a62b793841aec4d6dd59d8914e18ec20362",
+        "enhanced": "2e62e60464bb4978fcd558ac2bc52a9f9c300864dfdbcbf46679defbcdebb975",
+        "otsu": "d004f03e3e0b4813e22c6a9e93eb3f889c111fa655517bfe143f13ad94078a3d",
+        "sauvola": "5743527d213cf10d498a915ec8d1a917742d03b2e1b2ea62d6df92fba251466d",
+        "binary": "a0b29d57379925594a5f3868e2080695e23e1379e8cac93e537e6fd0643f6056"
+      },
+      "neon": {
+        "gray": "b20043c113e5e980e485853c22739a62b793841aec4d6dd59d8914e18ec20362",
+        "enhanced": "2e62e60464bb4978fcd558ac2bc52a9f9c300864dfdbcbf46679defbcdebb975",
+        "otsu": "d004f03e3e0b4813e22c6a9e93eb3f889c111fa655517bfe143f13ad94078a3d",
+        "sauvola": "5743527d213cf10d498a915ec8d1a917742d03b2e1b2ea62d6df92fba251466d",
+        "binary": "a0b29d57379925594a5f3868e2080695e23e1379e8cac93e537e6fd0643f6056"
+      }
+    },
+    "prediction": {
+      "gray": "",
+      "enhanced": "李萨如图形法",
+      "otsu": "李萨如图形法",
+      "sauvola": "李萨如图形法",
+      "binary": "李萨如图形法"
+    }
+  },
+  {
+    "id": "09",
+    "size": [
+      3072,
+      4096
+    ],
+    "box": [
+      440,
+      864,
+      1259,
+      971
+    ],
+    "title": "积分练习",
+    "reference": "4.选择适当的坐标计算下列积分：",
+    "kind": "印刷及投影",
+    "source_sha256": "6f8e49b9b54f01b70435de1f6e97551eb08e9c431e2bee615bb5e0b7ae74fd8f",
+    "auto": false,
+    "hashes": {
+      "rolling": {
+        "gray": "0b95f444ec9de026a00f7d9e8624e0fae166bdbf6d4219bf7045acd2003a941f",
+        "enhanced": "d48516313286d45afbd8e543c92174c515bc244bfd327636d1259093a57399ac",
+        "otsu": "3764186082de1f7382f0b62ab89ae711ddc143964db32ca80ec08dd58e4f2557",
+        "sauvola": "d945d45f060252fb8e10ae0fd334f328d720f584dac005c1e7970137c95d511a",
+        "binary": "a3ac9b844354f94598d5a0d0417e1e685507e5a2b3919e56a083d926938b55bb"
+      },
+      "neon": {
+        "gray": "0b95f444ec9de026a00f7d9e8624e0fae166bdbf6d4219bf7045acd2003a941f",
+        "enhanced": "d48516313286d45afbd8e543c92174c515bc244bfd327636d1259093a57399ac",
+        "otsu": "3764186082de1f7382f0b62ab89ae711ddc143964db32ca80ec08dd58e4f2557",
+        "sauvola": "d945d45f060252fb8e10ae0fd334f328d720f584dac005c1e7970137c95d511a",
+        "binary": "a3ac9b844354f94598d5a0d0417e1e685507e5a2b3919e56a083d926938b55bb"
+      }
+    },
+    "prediction": {
+      "gray": "4.选择适当的坐标计算下列积分：",
+      "enhanced": "4.\n选择适当的坐标计算下列积分：",
+      "otsu": "4.\n选择适当前坐标计策卜例积分：",
+      "sauvola": "4.选择适当的坐标计算下列积分：",
+      "binary": "4.选择适当的坐标计算下列积分："
+    }
+  },
+  {
+    "id": "10",
+    "size": [
+      2940,
+      4056
+    ],
+    "box": [
+      117,
+      2270,
+      863,
+      2406
+    ],
+    "title": "四元式手写稿",
+    "reference": "优化后的四元式序列",
+    "kind": "手写",
+    "source_sha256": "0f228277b03b1bb504982964f0e23b5a0b2b990c241873d9c28ecff8b7f2fd8d",
+    "auto": false,
+    "hashes": {
+      "rolling": {
+        "gray": "fc12c63328b414bd36da41885a90becd8b424daf1960984abd4a39ddc06bf4d3",
+        "enhanced": "11f659935960eceb2c3bd82545821c8dc7c962360e6eeb453d7d692c8357c61c",
+        "otsu": "b5a5bf6e198a0eb4be2af4de089d6b25e4e29b6119154460c1c412cdd5920454",
+        "sauvola": "61e63eb6958baf47178130b76d2bcd0860c95f8b43385e1c75f47e77b3b10bd0",
+        "binary": "7a65da6cd477e7aba34cc26eda7e772a2810fe3f0cc05060f32634c45c3ac29b"
+      },
+      "neon": {
+        "gray": "fc12c63328b414bd36da41885a90becd8b424daf1960984abd4a39ddc06bf4d3",
+        "enhanced": "11f659935960eceb2c3bd82545821c8dc7c962360e6eeb453d7d692c8357c61c",
+        "otsu": "b5a5bf6e198a0eb4be2af4de089d6b25e4e29b6119154460c1c412cdd5920454",
+        "sauvola": "61e63eb6958baf47178130b76d2bcd0860c95f8b43385e1c75f47e77b3b10bd0",
+        "binary": "7a65da6cd477e7aba34cc26eda7e772a2810fe3f0cc05060f32634c45c3ac29b"
+      }
+    },
+    "prediction": {
+      "gray": "优化后自四元式摩列",
+      "enhanced": "优化后自四元式摩列",
+      "otsu": "优化后射四元式摩列",
+      "sauvola": "优化后丽四元式摩列",
+      "binary": "优化后丽四元式摩列"
+    }
+  },
+  {
+    "id": "11",
+    "size": [
+      2782,
+      3850
+    ],
+    "box": [
+      99,
+      2150,
+      806,
+      2269
+    ],
+    "title": "四元式手写稿（重拍）",
+    "reference": "优化后的四元式序列",
+    "kind": "手写",
+    "source_sha256": "a48d078cd5f2817046b5ac0f4699237b44a80d9b553f3859809d499065729b14",
+    "auto": false,
+    "hashes": {
+      "rolling": {
+        "gray": "43dc27e417bf297903ce8befe1fd0bc98035bfa010ab4a03a3eb35aad46c8ca3",
+        "enhanced": "5ff3b9ca42e5f3e45cf2f9216825c36e9dedbc6ea3fc99330455c74fe3a665b5",
+        "otsu": "8e423556c15552131e6d55f6971af8b180300395e8b97834ef916d476cbd6b42",
+        "sauvola": "b658d898e5e35503c6ec9e93012a3a9d1a19512bf17740f750cebd1ca91ccf66",
+        "binary": "59595dfe3aec0646fdf9bcf6cd3d3ec01c7b429294a10772b062282ab41b849c"
+      },
+      "neon": {
+        "gray": "43dc27e417bf297903ce8befe1fd0bc98035bfa010ab4a03a3eb35aad46c8ca3",
+        "enhanced": "5ff3b9ca42e5f3e45cf2f9216825c36e9dedbc6ea3fc99330455c74fe3a665b5",
+        "otsu": "8e423556c15552131e6d55f6971af8b180300395e8b97834ef916d476cbd6b42",
+        "sauvola": "b658d898e5e35503c6ec9e93012a3a9d1a19512bf17740f750cebd1ca91ccf66",
+        "binary": "59595dfe3aec0646fdf9bcf6cd3d3ec01c7b429294a10772b062282ab41b849c"
+      }
+    },
+    "prediction": {
+      "gray": "优化后朐四元式摩列",
+      "enhanced": "优化后丽四元式摩列",
+      "otsu": "优化后丽四元式到",
+      "sauvola": "优化后朐四元式库到",
+      "binary": "优化后朐四元式摩列"
+    }
+  },
+  {
+    "id": "12",
+    "size": [
+      2776,
+      3846
+    ],
+    "box": [
+      218,
+      1916,
+      990,
+      2063
+    ],
+    "title": "四元式第二页",
+    "reference": "优化后的四元式序列",
+    "kind": "手写",
+    "corners": [
+      143,
+      730,
+      2616,
+      788,
+      2618,
+      3659,
+      156,
+      3602
+    ],
+    "source_sha256": "203db89913ca159067e12c5e031f1710140121bcbd80e34daeb714fb89e93fb2",
+    "auto": false,
+    "hashes": {
+      "rolling": {
+        "gray": "58cdb78255381aab7a1307fe18cf142ac183a7fafe44f1b368e7739468240763",
+        "enhanced": "02cfbaeeb305b0b5b66fcd6d7e4f06c10abce61153743c94c03dcf8b6a62758e",
+        "otsu": "82253614e407c991932fde85cc63a33fce96994006da0862aaa9fc9872f79b8d",
+        "sauvola": "a26869f4f4f29be4d2423dde06fba443dc85ab73e7698faff73c3f514d083781",
+        "binary": "f6d85960ac88ada854ecd8c20ec1fc4aa4d3d1eb0fa4b2ea859927a7379cf910"
+      },
+      "neon": {
+        "gray": "58cdb78255381aab7a1307fe18cf142ac183a7fafe44f1b368e7739468240763",
+        "enhanced": "02cfbaeeb305b0b5b66fcd6d7e4f06c10abce61153743c94c03dcf8b6a62758e",
+        "otsu": "82253614e407c991932fde85cc63a33fce96994006da0862aaa9fc9872f79b8d",
+        "sauvola": "a26869f4f4f29be4d2423dde06fba443dc85ab73e7698faff73c3f514d083781",
+        "binary": "f6d85960ac88ada854ecd8c20ec1fc4aa4d3d1eb0fa4b2ea859927a7379cf910"
+      }
+    },
+    "prediction": {
+      "gray": "，优化后雨四元式摩列",
+      "enhanced": "，优化后朗四元式停列",
+      "otsu": "，祝化后自四元式序列",
+      "sauvola": "，优化后自四元式序列",
+      "binary": "，优什后閑四元式序列"
+    }
+  },
+  {
+    "id": "13",
+    "size": [
+      2804,
+      4028
+    ],
+    "box": [
+      1049,
+      2412,
+      1803,
+      2531
+    ],
+    "title": "程序流图",
+    "reference": "优化后的程序流图",
+    "kind": "手写",
+    "source_sha256": "4ce518ea195c57a18a4b42cbac94c7869f3a5a96cdcc5e292fb5db78a890bf4c",
+    "auto": false,
+    "hashes": {
+      "rolling": {
+        "gray": "de6d2233484f49eab78668b1a9dc10142f6ec801622f8d7acdd029439d22b8c9",
+        "enhanced": "bd5a397b7c9eafd332b0f1e2f4c4b77be008ea02ad5a7e55de2556a4dc80e049",
+        "otsu": "56bde1ef01a676c3337f37a4bda72ac90027fcff68d0a65db21a7ba25ead9dd1",
+        "sauvola": "bfe8a9a0e451ce434253bbe8a6ada14e76d91a0803fa1793135fe236f3b0858a",
+        "binary": "486616d7daaa6f0a7b6e746409253605848ab0ca01b837696820b58865195006"
+      },
+      "neon": {
+        "gray": "de6d2233484f49eab78668b1a9dc10142f6ec801622f8d7acdd029439d22b8c9",
+        "enhanced": "bd5a397b7c9eafd332b0f1e2f4c4b77be008ea02ad5a7e55de2556a4dc80e049",
+        "otsu": "56bde1ef01a676c3337f37a4bda72ac90027fcff68d0a65db21a7ba25ead9dd1",
+        "sauvola": "bfe8a9a0e451ce434253bbe8a6ada14e76d91a0803fa1793135fe236f3b0858a",
+        "binary": "486616d7daaa6f0a7b6e746409253605848ab0ca01b837696820b58865195006"
+      }
+    },
+    "prediction": {
+      "gray": "优压后丽程序流圈",
+      "enhanced": "优正后射程序流图",
+      "otsu": "优压后自程序流图",
+      "sauvola": "优正后自程庐流图",
+      "binary": "优压后射程庐流图"
+    }
+  },
+  {
+    "id": "14",
+    "size": [
+      3072,
+      4096
+    ],
+    "box": [
+      458,
+      447,
+      2858,
+      605
+    ],
+    "title": "数字方格表",
+    "reference": "8421842184218421",
+    "kind": "数字",
+    "corners": [
+      477,
+      471,
+      2840,
+      474,
+      2897,
+      2542,
+      472,
+      2560
+    ],
+    "source_sha256": "d3498c0ef23a414ef48f5f157fc21efc9311c76abee40fe27427f0c7a980665f",
+    "auto": false,
+    "hashes": {
+      "rolling": {
+        "gray": "eed209989c23c80a7ac85ed89158fe3726439c1bdeca2275bc1a19d1743b427e",
+        "enhanced": "88e2dcf7be944b8e7aba9291056742fe594adc357a0ee0f7898b93ac08f823ef",
+        "otsu": "9a224c6b7444d7b1b4df9ea71a2d890161f09fe7ec99d5dac53b314a95d9895c",
+        "sauvola": "f6c6523f39d6210a83f83edcd77ad33890931877dd9948e1e5f34b1a6f157835",
+        "binary": "1405559e6e09f2c5a35aee07cfb9047e6db7a6b0d9506055a84f860668312d91"
+      },
+      "neon": {
+        "gray": "eed209989c23c80a7ac85ed89158fe3726439c1bdeca2275bc1a19d1743b427e",
+        "enhanced": "88e2dcf7be944b8e7aba9291056742fe594adc357a0ee0f7898b93ac08f823ef",
+        "otsu": "9a224c6b7444d7b1b4df9ea71a2d890161f09fe7ec99d5dac53b314a95d9895c",
+        "sauvola": "f6c6523f39d6210a83f83edcd77ad33890931877dd9948e1e5f34b1a6f157835",
+        "binary": "1405559e6e09f2c5a35aee07cfb9047e6db7a6b0d9506055a84f860668312d91"
+      }
+    },
+    "prediction": {
+      "gray": "8\n4\n2\n1\n8\n4\n2\n1\n8\n4\n2\n8\n4\n2\n1",
+      "enhanced": "8\n4\n2\n1\n8\n4\n2\n8\n4\n2\n】\n8\n4\n1",
+      "otsu": "（）\n（）\n2\n8\nへ\n2",
+      "sauvola": "80\n4\n2\n1\n8\n8\n2\n8\n4\n2\n1",
+      "binary": "8\n4\n2\n8\n4\n2"
+    }
+  }
+]

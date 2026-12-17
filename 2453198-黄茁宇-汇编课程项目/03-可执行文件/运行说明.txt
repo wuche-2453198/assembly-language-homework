@@ -1,0 +1,32 @@
+ScanLite 0.6.0　智能文档扫描与图像增强引擎
+
+运行环境
+请先完整解压，在 Apple Silicon Mac 上打开 ScanLite.app。最低系统目标为 macOS 14。
+本次使用 Apple M5 和 macOS 27.2.1 验证。应用采用本地临时签名，未经 Apple 公证，
+其他电脑可能限制首次启动。运行无需安装 Xcode、Python 或 OpenCV。
+没有兼容的 Mac 时，可用浏览器离线打开「04-相关资料」中的「图像质量对照.html」。
+
+查看实拍样例
+1. 点击「试用示例文档」，或将「测试样例」中的 workbook.jpg 拖入窗口。
+2. 打开「原图对比」，拖动分隔线查看实验册的纸面和印刷字。切换到「黑白扫描」检查细线。
+3. 点击「校正四角」。这张照片未拍全纸边，请手动把四个圆点拖到要保留的区域，再点「应用校正」。
+4. 打开「性能分析」，按行查看三段汇编加入后的耗时。没有应用校正时，程序会跳过透视采样。
+5. 可继续拖入其他图片并在左侧排序。按 ⌘S 导出当前页 PNG，按 ⇧⌘S 导出多页图像型 PDF。
+   请在退出前完成导出，页面列表和编辑参数只在本次会话中保留。
+
+命令行
+在终端进入本说明所在的目录。输出目录应使用新名称。
+
+./scanlite 测试样例/workbook.jpg result --backend neon --save-gray
+./scanlite_bench --stages 测试样例/workbook.jpg --corners 100,600,3000,490,3010,3840,100,3900 > stages.csv
+
+gray.png 是原灰度，enhanced.png 是增强灰度，binary.png 是增强后黑白图。
+另有两张直接在原灰度上二值化的对照图，分别为 otsu.png 和 sauvola.png。
+样例已去除拍摄元数据，系统解码后的灰度与原始 JPEG 可能有细微差别。
+
+实验资料
+「02-源程序」下的 asm/aarch64 存放三个汇编文件，src 存放 C++，app 存放 Swift。
+原始计时和识别记录在 benchmarks/archive/classroom。进入「02-源程序」后可离线复算。
+
+python3 scripts/summarize-kernels.py
+python3 benchmarks/classroom/metrics.py
